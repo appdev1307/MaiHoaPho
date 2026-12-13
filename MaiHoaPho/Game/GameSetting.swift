@@ -39,6 +39,16 @@ class GameSetting: NSObject, NSSecureCoding{
         aCoder.encode(GoodGameChinaTitleList.lastTitleRow, forKey: PropertyKey.lastrow_goodgame)
         
         
+        // Int - Game Title for Quat Trung Bi
+        aCoder.encode(QuatTrungBiTitleList.InternalIndex, forKey: PropertyKey.lasttile_quattrungbi)
+        
+        // Int - Game Title for Quat Trung Bi
+        aCoder.encode(QuatTrungBiTitleList.lastTitleSection, forKey: PropertyKey.lastsection_quattrungbi)
+        
+        // Int - Game Title for Quat Trung Bi
+        aCoder.encode(QuatTrungBiTitleList.lastTitleRow, forKey: PropertyKey.lastrow_quattrungbi)
+        
+        
         // Bool - Game Setting
         aCoder.encode(GameSetting.AudioOn, forKey: PropertyKey.audion)
         
@@ -111,6 +121,28 @@ class GameSetting: NSObject, NSSecureCoding{
             GoodGameChinaTitleList.lastTitleRow = 0
         }
         
+        // MARK: Quat Trung Bi (keys are missing in settings saved by older versions -> default 0)
+        if aDecoder.containsValue(forKey: PropertyKey.lasttile_quattrungbi){
+            QuatTrungBiTitleList.InternalIndex = aDecoder.decodeInteger(forKey: PropertyKey.lasttile_quattrungbi)
+        }
+        else{
+            QuatTrungBiTitleList.InternalIndex = 0
+        }
+        
+        if aDecoder.containsValue(forKey: PropertyKey.lastsection_quattrungbi){
+            QuatTrungBiTitleList.lastTitleSection = aDecoder.decodeInteger(forKey: PropertyKey.lastsection_quattrungbi)
+        }
+        else{
+            QuatTrungBiTitleList.lastTitleSection = 0
+        }
+        
+        if aDecoder.containsValue(forKey: PropertyKey.lastrow_quattrungbi){
+            QuatTrungBiTitleList.lastTitleRow = aDecoder.decodeInteger(forKey: PropertyKey.lastrow_quattrungbi)
+        }
+        else{
+            QuatTrungBiTitleList.lastTitleRow = 0
+        }
+        
         
         //MARK: Game setting storage persistent manager
         // The audio on is required.
@@ -169,6 +201,9 @@ class GameSetting: NSObject, NSSecureCoding{
         static let lasttile_goodgame         = "LastTitle_goodgame"
         static let lastsection_goodgame      = "LastSection_goodgame"
         static let lastrow_goodgame          = "LastRow_goodgame"
+        static let lasttile_quattrungbi      = "LastTitle_quattrungbi"
+        static let lastsection_quattrungbi   = "LastSection_quattrungbi"
+        static let lastrow_quattrungbi       = "LastRow_quattrungbi"
         static let audion           = "AudioOn"
         static let audiorepeat      = "AudioRepeat"
         static let fileindex        = "fileindex"
@@ -236,6 +271,7 @@ class GameSetting: NSObject, NSSecureCoding{
     private static var mGameCaption = [
         "Mai Hoa Phổ",
         "Những nước cờ hay",
+        "Quất Trung Bí",
         ]
     static var GameCaption:[String]{
         get{

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E022A3930CEAFD5003F9F8A /* QuatTrungBiTitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */; };
 		0E27894E235212FB00E27FA0 /* Podfile in Resources */ = {isa = PBXBuildFile; fileRef = 0E27894D235212FB00E27FA0 /* Podfile */; };
 		0E28FF022F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEA2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 */; };
 		0E28FF032F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEB2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 */; };
@@ -455,6 +456,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = QuatTrungBiTitleList.swift; path = MaiHoaPho/Game/QuatTrungBiTitleList.swift; sourceTree = SOURCE_ROOT; };
 		0E27894D235212FB00E27FA0 /* Podfile */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Podfile; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		0E28FEEA2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8; sourceTree = "<group>"; };
 		0E28FEEB2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4; sourceTree = "<group>"; };
@@ -993,6 +995,7 @@
 		C6132A00214E25170079F65F /* Controller */ = {
 			isa = PBXGroup;
 			children = (
+				0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */,
 				C684DFC72138DA7E004B54B2 /* SubGameBoardViewController.swift */,
 				C621A7E3213D673200732AD0 /* MainGameViewController.swift */,
 				C6132A03214E4D250079F65F /* GameListViewController.swift */,
@@ -2009,6 +2012,7 @@
 				C6F113612160EDCA00B3938A /* GameSetting.swift in Sources */,
 				C680F45B2140BDAC00CE6122 /* UIImageExten.swift in Sources */,
 				C6F1135F2160E68300B3938A /* SettingViewController.swift in Sources */,
+				0E022A3930CEAFD5003F9F8A /* QuatTrungBiTitleList.swift in Sources */,
 				C638645621C4A329005EA50D /* GameMaiHoaPhoTitleList.swift in Sources */,
 				C638645821C4A394005EA50D /* GameTitleList.swift in Sources */,
 				C63DC4932136CE9600776DEA /* ViewController.swift in Sources */,

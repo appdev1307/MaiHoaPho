@@ -273,21 +273,22 @@ class MainGameViewController: UIViewController {
 
 extension MainGameViewController: ModalViewControllerDelegate {
     func dismissed() {
-        
-        if GameTitleList.ResetRequest {
-            if msubgameboard != nil{
-                // Do reset
-                msubgameboard?.doReset()
-                
-                // Save persistant data
-                let appDelegate = UIApplication.shared.delegate as! AppDelegate
-                appDelegate.saveSetting()
-            }
+        // Called only when the user taps "Select the title".
+        // Always reload: ResetRequest is per book, so after switching book in Settings
+        // and picking a title with the same index as that book's saved one,
+        // ResetRequest would be false and the board would keep showing the old book's game.
+        if msubgameboard != nil{
+            // Do reset
+            msubgameboard?.doReset()
+            
+            // Save persistant data
+            let appDelegate = UIApplication.shared.delegate as! AppDelegate
+            appDelegate.saveSetting()
         }
     }
 }
 
 // Helper function inserted by Swift 4.2 migrator.
 fileprivate func convertFromAVAudioSessionCategory(_ input: AVAudioSession.Category) -> String {
-	return input.rawValue
+    return input.rawValue
 }
