@@ -45,7 +45,7 @@ class GameGrid: CALayer {
         31,32,33,34,35,34,33,32,31
     ]
     
-    // 
+    //
     // New change for position initialization
     //
     
@@ -158,8 +158,6 @@ class GameGrid: CALayer {
     func getPostion(Player player:Int, StepString step:String, Location location: Int){
         
         var chessIndex      = 0
-        var xtmpchessSelected  = [-1,-1]
-        var xchessSelected  = -1
         
         if step.contains("Tg"){
             chessIndex = 1
@@ -193,60 +191,49 @@ class GameGrid: CALayer {
             currentPostion = currentPostion! - 1
         }
         
-        // Looking for selected chess piece
-        // Loop in each row
-        var j = 0;
+        // Looking for selected chess piece - collect ALL candidates on this file (top -> bottom)
+        var candidates: [Int] = []
         for i in 0..<gamegridrow{
-            if chessPieces[i][currentPostion!] != nil{
-                // Check it is in the correct turn
-                if (chessPieces[i][currentPostion!]?.checkType(Player: player, Type: String(chessType)))!{
-                    xtmpchessSelected[j] = i
-                    j = j + 1
-                }
+            if let p = chessPieces[i][currentPostion!],
+               p.checkType(Player: player, Type: String(chessType)) {
+                candidates.append(i)
             }
         }
         
+        // Build try-order
+        // location 1 = (T) before, 2 = (S) after -> strict, only that piece
+        // location 0 = no hint -> try every candidate, take the first one with a valid move
+        var order: [Int] = []
         if location == 1 {
-            // before
-            if player == 1{
-                // Black player
-                xchessSelected  = xtmpchessSelected[1]
-            }
-            else{
-                // Red player
-                xchessSelected  = xtmpchessSelected[0]
-            }
+            let idx = (player == 1) ? 1 : 0
+            if idx < candidates.count { order = [candidates[idx]] }
         }
         else if location == 2 {
-            // After
-            if player == 1{
-                // Black player
-                xchessSelected  = xtmpchessSelected[0]
-            }
-            else{
-                // Red player
-                xchessSelected  = xtmpchessSelected[1]
-            }
+            let idx = (player == 1) ? 0 : 1
+            if idx < candidates.count { order = [candidates[idx]] }
         }
-        else{
-            xchessSelected  = xtmpchessSelected[0]
+        else {
+            order = candidates
         }
         
         // Calculate the next move in the grid
-        if xchessSelected >= 0 {
-            let point = ChessRule.getNextMove(ChessPiece: chessPieces[xchessSelected][currentPostion!]!, Grid: self, NextPosition: nextPosition!, Direction: chessDirection)
+        for row in order {
+            guard let piece = chessPieces[row][currentPostion!] else { continue }
             
-            // Update position in grid
+            let point = ChessRule.getNextMove(ChessPiece: piece, Grid: self, NextPosition: nextPosition!, Direction: chessDirection)
             let x = Int(point.x)
             let y = Int(point.y)
-            let oldx = Int((chessPieces[xchessSelected][currentPostion!]?.cellPosition.x)!)
-            let oldy = Int((chessPieces[xchessSelected][currentPostion!]?.cellPosition.y)!)
             
-            chessMove(X: oldx, Y: oldy, NewX: x, NewY: y)
+            // Reject invalid result and anything outside the 10x9 board
+            if point == ChessRule.invalidPoint || x < 0 || y < 0 || x >= gamegridrow || y >= gamegridcolumn {
+                continue
+            }
+            
+            chessMove(X: Int(piece.cellPosition.x), Y: Int(piece.cellPosition.y), NewX: x, NewY: y)
+            return
         }
-        else{
-            print("MaiHoaPho - " + #function + " - Warning: There is no piece selected")
-        }
+        
+        print("MaiHoaPho - " + #function + " - Warning: no valid move for step " + step)
     }
     
     private func pieceDrawUpdate(Piece piece:GamePiece, X x:Int, Y y:Int){

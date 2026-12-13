@@ -18,6 +18,9 @@ class ChessRule {
     static var player          = 0 // 0 - Black player, 1 - Red player
     static var piece           = 0
     
+    // Returned when no rule matches. (0,0) is a real board cell, so it must not be used as sentinel.
+    static let invalidPoint = CGPoint(x: -1, y: -1)
+    
     static func getNextMove(ChessPiece piece:GamePiece, Grid grid:GameGrid, NextPosition nextPosition: Int, Direction direction: Int) -> CGPoint {
         self.currentPiece = piece
         self.gameGrid     = grid
@@ -65,7 +68,7 @@ class ChessRule {
             break
         default:
             // Do nothing
-            returnPoint = CGPoint(x: 0, y: 0)
+            returnPoint = ChessRule.invalidPoint
             break
         }
         
@@ -73,7 +76,7 @@ class ChessRule {
     }
     
     private static func getPawnMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         _ =    [ [ 0, 1 ], [ 0, -1 ], [-1, 0 ]]
         _ =    [ [ 0, 1 ], [ 0, -1 ], [1, 0 ]]
@@ -113,7 +116,7 @@ class ChessRule {
                     }
                     else
                     {
-                        returnPoint = CGPoint(x: 0, y: 0)
+                        returnPoint = ChessRule.invalidPoint
                     }
                     
                     /*for target in targetU{
@@ -152,7 +155,7 @@ class ChessRule {
                     }
                     else
                     {
-                        returnPoint = CGPoint(x: 0, y: 0)
+                        returnPoint = ChessRule.invalidPoint
                     }
                     
                     /*for target in targetD{
@@ -181,7 +184,7 @@ class ChessRule {
     }
     
     private static func getKingMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         let targets =    [ [ 0, 1 ], [ 0, -1 ], [ 1, 0 ], [-1, 0 ]]
         
@@ -246,7 +249,7 @@ class ChessRule {
     }
     
     private static func getAdvisorMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         let target =    [ [ -1, -1 ], [ 1, 1 ], [ -1, 1 ], [ 1, -1 ]]
         var bmatched = false
@@ -313,7 +316,7 @@ class ChessRule {
     }
     
     private static func getElephantMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         let target =    [ [ -2, -2 ], [ 2, -2 ], [ -2, 2 ], [ 2, 2 ]]
         var bmatched = false
@@ -385,7 +388,7 @@ class ChessRule {
     }
     
     private static func getCannonMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         let yOfs = [1,2,3,4,5,6,7,8]
         let xOfs = [1,2,3,4,5,6,7,8,9]
@@ -509,7 +512,7 @@ class ChessRule {
     }
     
     private static func getChariotMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         let yOfs = [1,2,3,4,5,6,7,8]
         let xOfs = [1,2,3,4,5,6,7,8,9]
@@ -632,7 +635,7 @@ class ChessRule {
     }
     
     private static func getHorseMove() -> CGPoint{
-        var returnPoint = CGPoint(x: 0, y: 0)
+        var returnPoint = ChessRule.invalidPoint
         
         let target = [ [ 1, -2 ], [ 2, -1 ], [ 2, 1 ], [ 1, 2 ], [ -1, 2 ], [ -2, 1 ], [ -2, -1 ],
                        [ -1, -2 ] ]
