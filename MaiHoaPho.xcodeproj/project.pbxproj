@@ -399,7 +399,6 @@
 		C6D2CB7221A399F9006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p4 in Resources */ = {isa = PBXBuildFile; fileRef = C6D2CB5C21A399F8006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p4 */; };
 		C6D2CB7321A399F9006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p9 in Resources */ = {isa = PBXBuildFile; fileRef = C6D2CB5D21A399F8006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p9 */; };
 		C6D2CB7421A399F9006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p11 in Resources */ = {isa = PBXBuildFile; fileRef = C6D2CB5E21A399F9006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p11 */; };
-		C6DA2B4D21A04685008EBF58 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = C6DA2B4C21A04685008EBF58 /* GoogleService-Info.plist */; };
 		C6DA2B5921A05819008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p6 in Resources */ = {isa = PBXBuildFile; fileRef = C6DA2B4E21A05817008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p6 */; };
 		C6DA2B5A21A05819008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p3 in Resources */ = {isa = PBXBuildFile; fileRef = C6DA2B4F21A05817008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p3 */; };
 		C6DA2B5B21A05819008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p5 in Resources */ = {isa = PBXBuildFile; fileRef = C6DA2B5021A05817008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p5 */; };
@@ -854,7 +853,6 @@
 		C6D2CB5C21A399F8006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = cong_tien_xe_phai_binh_phao_doi_xe_p4; sourceTree = "<group>"; };
 		C6D2CB5D21A399F8006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p9 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = cong_tien_xe_phai_binh_phao_doi_xe_p9; sourceTree = "<group>"; };
 		C6D2CB5E21A399F9006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p11 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = cong_tien_xe_phai_binh_phao_doi_xe_p11; sourceTree = "<group>"; };
-		C6DA2B4C21A04685008EBF58 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		C6DA2B4E21A05817008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p6 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p6; sourceTree = "<group>"; };
 		C6DA2B4F21A05817008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p3 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p3; sourceTree = "<group>"; };
 		C6DA2B5021A05817008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p5 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p5; sourceTree = "<group>"; };
@@ -1437,7 +1435,6 @@
 				C63DC4942136CE9600776DEA /* Main.storyboard */,
 				C63DC49A2136CE9600776DEA /* Assets.xcassets */,
 				C63DC49C2136CE9600776DEA /* LaunchScreen.storyboard */,
-				C6DA2B4C21A04685008EBF58 /* GoogleService-Info.plist */,
 				C63DC49F2136CE9600776DEA /* Info.plist */,
 				C63DC4972136CE9600776DEA /* MaiHoaPho.xcdatamodeld */,
 				0EE5A6BC23521B0B00C73F92 /* Readme */,
@@ -1634,7 +1631,6 @@
 				C613296C214E23850079F65F /* pha_xe_tuan_ha_an_tot_bat_tuong_part7 in Resources */,
 				C67D6C9121DFA3DA0036C06D /* thuan_thu_phao_truc_xe_chong_hoanh_xe in Resources */,
 				C61329C6214E23850079F65F /* tuan_ha_phao_cong_hoanh_xa_part5 in Resources */,
-				C6DA2B4D21A04685008EBF58 /* GoogleService-Info.plist in Resources */,
 				C613293F214E23850079F65F /* pha_phao_bat_tuong_doi_si_ma_ben_phai_part16 in Resources */,
 				C61329B8214E23850079F65F /* thoai_phao_pha_xe_tuan_ha_tien_tot_doi_tot_part19 in Resources */,
 				C613291F214E23850079F65F /* len_tuong_tien_ma_pha_qua_ha_xa_bien_ma_p3 in Resources */,
