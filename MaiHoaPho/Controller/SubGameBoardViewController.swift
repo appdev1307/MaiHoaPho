@@ -31,8 +31,15 @@ class SubGameBoardViewController: UIViewController {
     // so pieces always keep the same position relative to the board.
     var boardContainer = CALayer()
     
-    // Fixed top margin of the board inside the game board view (points)
-    let BoardTopMargin: CGFloat = 0
+    // Fine-tune after centering (points). Negative = move up, positive = move down.
+    let BoardVerticalOffset: CGFloat = 0
+    
+    // Minimum free space between the board and the edges of the game board view (points)
+    let BoardSidePadding: CGFloat = 8
+    
+    // Upper limit for scaling up. Board/piece images are 1x bitmaps,
+    // too much scaling makes them blurry.
+    let MaxBoardScale: CGFloat = 1.6
     
     // Game grid to store chess pieces
     var gamegrid: GameGrid? = nil
@@ -96,7 +103,9 @@ class SubGameBoardViewController: UIViewController {
             // Anchor point of the grid - fixed, no dependency on view size
             gamegrid?.doInit(X: GridX, y: GridY, cellheight: CellHight, cellwidth: CellWidth)
             
-            boardContainer.frame = CGRect(origin: boardOrigin(boardSize: boardSize), size: boardSize)
+            // Size = original board size; scaling + centering is done in layoutBoard()
+            boardContainer.bounds = CGRect(origin: .zero, size: boardSize)
+            layoutBoard()
             boardContainer.addSublayer(boardlayer)
             boardContainer.addSublayer(gamegrid!)
             
@@ -113,27 +122,36 @@ class SubGameBoardViewController: UIViewController {
         }
     }
     
-    // Horizontal: centered. Vertical: fixed top margin.
-    // Computed from the CURRENT view size; re-applied in viewDidLayoutSubviews
-    // because doFirstInit() is first called from prepare(for:segue:), before Auto Layout
-    // has given this view its real size (it still has the storyboard size 320x410 then).
-    private func boardOrigin(boardSize: CGSize) -> CGPoint {
-        let x = max(0, (self.view.bounds.width - boardSize.width) / 2)
-        return CGPoint(x: x.rounded(), y: BoardTopMargin)
+    // Board is scaled to fit the game board view (aspect ratio kept) and centered
+    // both horizontally and vertically. The whole container (board + grid + pieces)
+    // is scaled with one transform, so GameGrid's cell/offset math stays unchanged.
+    // Re-applied in viewDidLayoutSubviews because doFirstInit() is first called from
+    // prepare(for:segue:), before Auto Layout has given this view its real size
+    // (it still has the storyboard size 320x410 then).
+    private func layoutBoard() {
+        let boardSize = boardContainer.bounds.size
+        let area      = self.view.bounds
+        guard boardSize.width > 0, boardSize.height > 0, area.width > 0, area.height > 0 else { return }
+        
+        let availW = area.width  - 2 * BoardSidePadding
+        let availH = area.height - 2 * BoardSidePadding
+        var scale  = min(availW / boardSize.width, availH / boardSize.height)
+        scale      = min(max(scale, 0.5), MaxBoardScale)
+        
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        // anchorPoint is (0.5, 0.5) -> position is the center of the board
+        boardContainer.setAffineTransform(CGAffineTransform(scaleX: scale, y: scale))
+        boardContainer.position = CGPoint(x: area.midX.rounded(),
+                                          y: (area.midY + BoardVerticalOffset).rounded())
+        CATransaction.commit()
     }
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
         guard bfirstinit else { return }
-        
-        let newOrigin = boardOrigin(boardSize: boardContainer.bounds.size)
-        if boardContainer.frame.origin != newOrigin {
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            boardContainer.frame.origin = newOrigin
-            CATransaction.commit()
-        }
+        layoutBoard()
     }
     
     func doPlayMusic() {
