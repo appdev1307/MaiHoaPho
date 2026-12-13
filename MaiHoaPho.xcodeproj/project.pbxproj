@@ -38,6 +38,7 @@
 		0EE0F7F430CEF26700C5D3F1 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F330CEF26700C5D3F1 /* catalog.json */; };
 		0EE0F7F730CEF2C700C5D3F1 /* ContentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F530CEF2C700C5D3F1 /* ContentStore.swift */; };
 		0EE0F7F830CEF2C700C5D3F1 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F630CEF2C700C5D3F1 /* Catalog.swift */; };
+		0EE0F7FA30CEF4AF00C5D3F1 /* Products.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F930CEF4AF00C5D3F1 /* Products.storekit */; };
 		0EE5A6BD23521B0B00C73F92 /* Readme in Resources */ = {isa = PBXBuildFile; fileRef = 0EE5A6BC23521B0B00C73F92 /* Readme */; };
 		C604114621DA64600080C40E /* khoi_binh_cuc_chong_binh_phao_no_tot in Resources */ = {isa = PBXBuildFile; fileRef = C604114521DA645F0080C40E /* khoi_binh_cuc_chong_binh_phao_no_tot */; };
 		C604114821DB0D080080C40E /* trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha in Resources */ = {isa = PBXBuildFile; fileRef = C604114721DB0D080080C40E /* trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha */; };
@@ -487,6 +488,7 @@
 		0EE0F7F330CEF26700C5D3F1 /* catalog.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
 		0EE0F7F530CEF2C700C5D3F1 /* ContentStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentStore.swift; sourceTree = "<group>"; };
 		0EE0F7F630CEF2C700C5D3F1 /* Catalog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
+		0EE0F7F930CEF4AF00C5D3F1 /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = file; path = Products.storekit; sourceTree = SOURCE_ROOT; };
 		0EE5A6BC23521B0B00C73F92 /* Readme */ = {isa = PBXFileReference; lastKnownFileType = text; path = Readme; sourceTree = "<group>"; };
 		C604114521DA645F0080C40E /* khoi_binh_cuc_chong_binh_phao_no_tot */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = khoi_binh_cuc_chong_binh_phao_no_tot; sourceTree = "<group>"; };
 		C604114721DB0D080080C40E /* trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha; sourceTree = "<group>"; };
@@ -1407,6 +1409,7 @@
 		C63DC4842136CE9600776DEA = {
 			isa = PBXGroup;
 			children = (
+				0EE0F7F930CEF4AF00C5D3F1 /* Products.storekit */,
 				C63DC48F2136CE9600776DEA /* MaiHoaPho */,
 				C63DC4A72136CE9600776DEA /* MaiHoaPhoTests */,
 				C63DC4B22136CE9600776DEA /* MaiHoaPhoUITests */,
@@ -1830,6 +1833,7 @@
 				C6132961214E23850079F65F /* hoanh_xa_giap_ma_pha_qua_cung_phap_p3 in Resources */,
 				C6DA2B8521A06003008EBF58 /* cong_xe_phai_thu_ha_sau_binh_phao_doi_xe_p7 in Resources */,
 				C6AAB8B72199155400F2713A /* cong_truc_xa_qua_ha_ap_ma_si_giac_phao_p10 in Resources */,
+				0EE0F7FA30CEF4AF00C5D3F1 /* Products.storekit in Resources */,
 				0E28FF192F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_tien_thuong_ma_khi_ma_cuc_p2 in Resources */,
 				C67B609B21A029F90077C021 /* tot_bien_ma_bien_cong_len_si_trai_p2 in Resources */,
 				0E28FF172F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p5 in Resources */,

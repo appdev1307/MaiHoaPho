@@ -1,0 +1,38 @@
+{
+  "identifier" : "17A76669",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "4EE8EF20",
+      "localizations" : [
+        {
+          "description" : "",
+          "displayName" : "",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "",
+          "displayName" : "Mở khóa nội dung Pro",
+          "locale" : "vi"
+        }
+      ],
+      "productID" : "com.appdev.MaiHoaPhoBook.pro",
+      "referenceName" : "MaiHoaPho Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 2,
+    "minor" : 0
+  }
+}
