@@ -26,10 +26,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Audio session setting
         do{
             let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.playback, mode: .default, options: .defaultToSpeaker)
+            // .defaultToSpeaker is only valid with .playAndRecord -> with .playback it throws (-50)
+            try audioSession.setCategory(.playback, mode: .default, options: [])
         }
         catch{
-            
+            print("MaiHoaPho - setCategory failed: \(error.localizedDescription)")
         }
         
         // Load setting from persisten storage
@@ -144,4 +145,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
 }
-

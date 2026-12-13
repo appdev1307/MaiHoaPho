@@ -122,7 +122,7 @@ class SubGameBoardViewController: UIViewController {
                         audioPlayer?.numberOfLoops = -1
                     }
                     else{
-                        audioPlayer?.numberOfLoops = 1
+                        audioPlayer?.numberOfLoops = 0   // 0 = play once (1 would play twice)
                     }
                     audioPlayer?.prepareToPlay()
                     audioPlayer?.play()
