@@ -191,6 +191,38 @@ class MainGameViewController: UIViewController {
     
     var msubgameboard: SubGameBoardViewController? = nil
     
+    // Snapshot of settings the board depends on.
+    // Compared in viewWillAppear to apply changes made in the Settings screen.
+    private var lastBookIndex = 0
+    private var lastAudioOn   = true
+    private var lastRepeat    = true
+    private var lastFileIndex = 0
+    
+    private func takeSettingsSnapshot() {
+        lastBookIndex = GameSetting.GameIndexSelected
+        lastAudioOn   = GameSetting.AudioOn
+        lastRepeat    = GameSetting.MusicRepeat
+        lastFileIndex = GameSetting.FileIndexSelected
+    }
+    
+    private func applySettingsChanges() {
+        guard let board = msubgameboard else { return }
+        
+        // Book changed -> load the selected title of the new book
+        if GameSetting.GameIndexSelected != lastBookIndex {
+            board.doReset()
+        }
+        
+        // Music changed -> restart (on/off, other song) or just update repeat mode
+        let audioChanged  = (GameSetting.AudioOn != lastAudioOn) || (GameSetting.FileIndexSelected != lastFileIndex)
+        let repeatChanged = (GameSetting.MusicRepeat != lastRepeat)
+        if audioChanged || repeatChanged {
+            board.applyMusicSettings(restart: audioChanged)
+        }
+        
+        takeSettingsSnapshot()
+    }
+    
     @IBAction func previousButtonTapped(_ sender: Any) {
         if msubgameboard != nil{
             msubgameboard?.gotoPrev()
@@ -223,6 +255,16 @@ class MainGameViewController: UIViewController {
         }
         // It is stop overlaying of navigation bar
         navigationController?.navigationBar.prefersLargeTitles = false
+        
+        // Settings are already loaded in AppDelegate at this point
+        takeSettingsSnapshot()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        // Called again when coming back from the Settings screen
+        applySettingsChanges()
     }
     
     override func viewDidLayoutSubviews() {

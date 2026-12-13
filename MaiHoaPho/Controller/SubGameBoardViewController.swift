@@ -154,6 +154,30 @@ class SubGameBoardViewController: UIViewController {
         layoutBoard()
     }
     
+    // Apply music settings changed in the Settings screen
+    // restart = true : audio switched on/off or another song selected
+    // restart = false: only the repeat mode changed -> keep playing, update loops
+    func applyMusicSettings(restart: Bool) {
+        if !GameSetting.AudioOn {
+            audioPlayer?.stop()
+            audioPlayer = nil
+            return
+        }
+        
+        if restart || audioPlayer == nil {
+            audioPlayer?.stop()
+            audioPlayer = nil
+            doPlayMusic()
+        }
+        else if let player = audioPlayer {
+            player.numberOfLoops = GameSetting.MusicRepeat ? -1 : 0
+            if GameSetting.MusicRepeat && !player.isPlaying {
+                // Song had already finished (repeat was off) -> start again
+                player.play()
+            }
+        }
+    }
+    
     func doPlayMusic() {
         if GameSetting.AudioOn {
             do {
