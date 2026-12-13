@@ -39,6 +39,18 @@ class SettingViewController: UIViewController {
     private let audioSwitch  = UISwitch()
     private let repeatSwitch = UISwitch()
 
+    // The two switch rows use their own cells, never taken from the reuse queue.
+    // A shared UISwitch put as accessoryView of reusable cells can be pulled out
+    // of its row when another cell is reloaded/reused, and the row stops responding.
+    private lazy var audioCell: UITableViewCell = makeSwitchCell(title: "Phát nhạc nền",
+                                                                 icon: "speaker.2.fill",
+                                                                 color: .systemPink,
+                                                                 control: audioSwitch)
+    private lazy var repeatCell: UITableViewCell = makeSwitchCell(title: "Lặp lại bài nhạc",
+                                                                  icon: "repeat",
+                                                                  color: .systemOrange,
+                                                                  control: repeatSwitch)
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -114,9 +126,9 @@ class SettingViewController: UIViewController {
         GameSetting.AudioOn = sender.isOn
         repeatSwitch.isEnabled = sender.isOn
 
-        // Refresh dependent rows (repeat + music list are dimmed when audio is off).
-        // The row holding audioSwitch itself is not reloaded, so its toggle animation is not cut.
-        tableView.reloadRows(at: [IndexPath(row: 1, section: Section.audio.rawValue)], with: .none)
+        // Dim / undim dependent rows. The switch cells are updated in place (no reload),
+        // only the music list (plain reusable cells) is reloaded.
+        repeatCell.textLabel?.isEnabled = sender.isOn
         tableView.reloadSections(IndexSet(integer: Section.music.rawValue), with: .none)
     }
 
@@ -145,6 +157,15 @@ class SettingViewController: UIViewController {
     }
 
     // MARK: - Helpers
+    private func makeSwitchCell(title: String, icon name: String, color: UIColor, control: UISwitch) -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.textLabel?.text  = title
+        cell.imageView?.image = icon(name, color: color)
+        cell.accessoryView    = control
+        cell.selectionStyle   = .none
+        return cell
+    }
+
     private func icon(_ systemName: String, color: UIColor) -> UIImage? {
         if #available(iOS 13.0, *) {
             let config = UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
@@ -204,6 +225,15 @@ extension SettingViewController: UITableViewDataSource {
             return cell
         }
 
+        // Switch rows: dedicated cells (see audioCell / repeatCell)
+        if Section(rawValue: indexPath.section) == .audio {
+            if indexPath.row == 0 {
+                return audioCell
+            }
+            repeatCell.textLabel?.isEnabled = audioOn
+            return repeatCell
+        }
+
         let cell = tableView.dequeueReusableCell(withIdentifier: cellId, for: indexPath)
 
         // Reset reused cell state
@@ -227,19 +257,6 @@ extension SettingViewController: UITableViewDataSource {
             } else {
                 cell.textLabel?.text  = "Khôi phục giao dịch"
                 cell.imageView?.image = icon("arrow.clockwise", color: .systemGray)
-            }
-
-        case .audio?:
-            cell.selectionStyle = .none
-            if indexPath.row == 0 {
-                cell.textLabel?.text  = "Phát nhạc nền"
-                cell.imageView?.image = icon("speaker.2.fill", color: .systemPink)
-                cell.accessoryView    = audioSwitch
-            } else {
-                cell.textLabel?.text  = "Lặp lại bài nhạc"
-                cell.imageView?.image = icon("repeat", color: .systemOrange)
-                cell.accessoryView    = repeatSwitch
-                cell.textLabel?.isEnabled = audioOn
             }
 
         case .music?:
