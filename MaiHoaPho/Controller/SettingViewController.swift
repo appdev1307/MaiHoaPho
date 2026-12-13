@@ -5,123 +5,229 @@
 //  Created by ngoctam on 9/30/18.
 //  Copyright © 2018 ngoctam. All rights reserved.
 //
+//  Settings screen rebuilt as a native grouped table (iOS Settings style).
+//  The old storyboard controls are removed at runtime; their outlets/actions
+//  are kept only so the existing storyboard connections stay valid.
+//
 
 import UIKit
 
-class SettingViewController: UIViewController,UIPickerViewDelegate, UIPickerViewDataSource {
-    func numberOfComponents(in pickerView: UIPickerView) -> Int {
-        return 1
+class SettingViewController: UIViewController {
+
+    // MARK: - Legacy storyboard outlets/actions (do not remove - storyboard is still connected to them)
+    @IBOutlet weak var FilePickerCtl: UIPickerView!
+    @IBOutlet weak var GamePickerCtl: UIPickerView!
+    @IBOutlet weak var AudioSettingSegCtl: UISegmentedControl!
+    @IBOutlet weak var MusicRepeatSegCtl: UISegmentedControl!
+
+    @IBAction func AudioChange(_ sender: Any) { }
+    @IBAction func MusicRepeatChange(_ sender: Any) { }
+
+    // MARK: - New UI
+    private enum Section: Int {
+        case audio = 0
+        case music
+        case book
+        case about
+
+        static let count = 4
     }
-    
-    func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int {
-        if pickerView == FilePickerCtl{
-            return GameSetting.FileCaption.count
-        }
-        else{
-            return GameSetting.GameCaption.count
-        }
-        
-    }
-    
-    func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
-        if pickerView == FilePickerCtl{
-            return GameSetting.FileCaption[row]
-        }
-        else{
-            return GameSetting.GameCaption[row]
-        }
-    }
-    
-    func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
-       if pickerView == FilePickerCtl{
-            GameSetting.FileIndexSelected = row
-       }
-       else{
-            GameSetting.GameIndexSelected = row
-        }
-    }
+
+    private let cellId = "SettingCell"
+    private var tableView: UITableView!
+    private let audioSwitch  = UISwitch()
+    private let repeatSwitch = UISwitch()
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Do any additional setup after loading the view.
-        FilePickerCtl.delegate   = self
-        FilePickerCtl.dataSource = self
-        
-        GamePickerCtl.delegate   = self
-        GamePickerCtl.dataSource = self
-        
-        if GameSetting.AudioOn {
-            AudioSettingSegCtl.selectedSegmentIndex = 0
-        }
-        else{
-           AudioSettingSegCtl.selectedSegmentIndex = 1
-        }
-        
-        if GameSetting.MusicRepeat {
-            MusicRepeatSegCtl.selectedSegmentIndex = 0
-        }
-        else{
-            MusicRepeatSegCtl.selectedSegmentIndex = 1
-        }
-        
-        FilePickerCtl.selectRow(GameSetting.FileIndexSelected, inComponent: 0, animated: true)
-        GamePickerCtl.selectRow(GameSetting.GameIndexSelected, inComponent: 0, animated: true)
+        title = "Cài đặt"
+
+        removeLegacyControls()
+        setupTableView()
     }
-    
-    
-    @IBOutlet weak var FilePickerCtl: UIPickerView!
-    @IBOutlet weak var GamePickerCtl: UIPickerView!
-    
-    
-    @IBOutlet weak var AudioSettingSegCtl: UISegmentedControl!
-    
-    @IBAction func AudioChange(_ sender: Any) {
-        switch AudioSettingSegCtl.selectedSegmentIndex {
-        case 0:
-            GameSetting.AudioOn = true
-            break
-        case 1:
-            GameSetting.AudioOn = false
-            break
-        default:
-            GameSetting.AudioOn = false
-        }
-    }
-    
-    @IBOutlet weak var MusicRepeatSegCtl: UISegmentedControl!
-    @IBAction func MusicRepeatChange(_ sender: Any) {
-        switch MusicRepeatSegCtl.selectedSegmentIndex {
-        case 0:
-            GameSetting.MusicRepeat = true
-            break
-        case 1:
-            GameSetting.MusicRepeat = false
-            break
-        default:
-            GameSetting.MusicRepeat = false
-        }
-        
-    }
-    
-    override func didReceiveMemoryWarning() {
-        super.didReceiveMemoryWarning()
-        // Dispose of any resources that can be recreated.
-    }
-    
+
     override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+
         let appDelegate = UIApplication.shared.delegate as! AppDelegate
         appDelegate.saveSetting()
     }
 
-    /*
-    // MARK: - Navigation
+    // MARK: - Setup
+    private func removeLegacyControls() {
+        // Detach pickers first so they never call back into this controller
+        FilePickerCtl?.delegate   = nil
+        FilePickerCtl?.dataSource = nil
+        GamePickerCtl?.delegate   = nil
+        GamePickerCtl?.dataSource = nil
 
-    // In a storyboard-based application, you will often want to do a little preparation before navigation
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using segue.destinationViewController.
-        // Pass the selected object to the new view controller.
+        view.subviews.forEach { $0.removeFromSuperview() }
     }
-    */
 
+    private func setupTableView() {
+        let style: UITableView.Style
+        if #available(iOS 13.0, *) {
+            style = .insetGrouped
+        } else {
+            style = .grouped
+        }
+
+        tableView = UITableView(frame: view.bounds, style: style)
+        tableView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        tableView.dataSource = self
+        tableView.delegate   = self
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: cellId)
+        tableView.rowHeight  = 48
+        view.addSubview(tableView)
+
+        if #available(iOS 13.0, *) {
+            view.backgroundColor = .systemGroupedBackground
+        } else {
+            view.backgroundColor = .groupTableViewBackground
+        }
+
+        audioSwitch.isOn = GameSetting.AudioOn
+        audioSwitch.addTarget(self, action: #selector(audioSwitchChanged(_:)), for: .valueChanged)
+
+        repeatSwitch.isOn = GameSetting.MusicRepeat
+        repeatSwitch.isEnabled = GameSetting.AudioOn
+        repeatSwitch.addTarget(self, action: #selector(repeatSwitchChanged(_:)), for: .valueChanged)
+    }
+
+    // MARK: - Actions
+    @objc private func audioSwitchChanged(_ sender: UISwitch) {
+        GameSetting.AudioOn = sender.isOn
+        repeatSwitch.isEnabled = sender.isOn
+
+        // Refresh dependent rows (repeat + music list are dimmed when audio is off).
+        // The row holding audioSwitch itself is not reloaded, so its toggle animation is not cut.
+        tableView.reloadRows(at: [IndexPath(row: 1, section: Section.audio.rawValue)], with: .none)
+        tableView.reloadSections(IndexSet(integer: Section.music.rawValue), with: .none)
+    }
+
+    @objc private func repeatSwitchChanged(_ sender: UISwitch) {
+        GameSetting.MusicRepeat = sender.isOn
+    }
+
+    // MARK: - Helpers
+    private func icon(_ systemName: String, color: UIColor) -> UIImage? {
+        if #available(iOS 13.0, *) {
+            let config = UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
+            return UIImage(systemName: systemName, withConfiguration: config)?
+                .withTintColor(color, renderingMode: .alwaysOriginal)
+        }
+        return nil
+    }
+
+    private var appVersion: String {
+        let info    = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "-"
+        let build   = info?["CFBundleVersion"] as? String ?? "-"
+        return "\(version) (\(build))"
+    }
+}
+
+// MARK: - UITableViewDataSource
+extension SettingViewController: UITableViewDataSource {
+
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return Section.count
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        switch Section(rawValue: section) {
+        case .audio?: return 2
+        case .music?: return GameSetting.FileCaption.count
+        case .book?:  return GameSetting.GameCaption.count
+        case .about?: return 1
+        default:      return 0
+        }
+    }
+
+    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        switch Section(rawValue: section) {
+        case .audio?: return "Âm thanh"
+        case .music?: return "Bài nhạc nền"
+        case .book?:  return "Sách cờ"
+        case .about?: return "Thông tin"
+        default:      return nil
+        }
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let audioOn = GameSetting.AudioOn
+
+        // Version row needs a right-side detail label -> .value1 style
+        if Section(rawValue: indexPath.section) == .about {
+            let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
+            cell.textLabel?.text       = "Phiên bản"
+            cell.detailTextLabel?.text = appVersion
+            cell.imageView?.image      = icon("info.circle.fill", color: .gray)
+            cell.selectionStyle        = .none
+            return cell
+        }
+
+        let cell = tableView.dequeueReusableCell(withIdentifier: cellId, for: indexPath)
+
+        // Reset reused cell state
+        cell.accessoryView  = nil
+        cell.accessoryType  = .none
+        cell.selectionStyle = .default
+        cell.textLabel?.isEnabled = true
+        cell.imageView?.image = nil
+
+        switch Section(rawValue: indexPath.section) {
+        case .audio?:
+            cell.selectionStyle = .none
+            if indexPath.row == 0 {
+                cell.textLabel?.text  = "Phát nhạc nền"
+                cell.imageView?.image = icon("speaker.2.fill", color: .systemPink)
+                cell.accessoryView    = audioSwitch
+            } else {
+                cell.textLabel?.text  = "Lặp lại bài nhạc"
+                cell.imageView?.image = icon("repeat", color: .systemOrange)
+                cell.accessoryView    = repeatSwitch
+                cell.textLabel?.isEnabled = audioOn
+            }
+
+        case .music?:
+            cell.textLabel?.text  = GameSetting.FileCaption[indexPath.row]
+            cell.imageView?.image = icon("music.note", color: .systemPurple)
+            cell.accessoryType    = (indexPath.row == GameSetting.FileIndexSelected) ? .checkmark : .none
+            cell.textLabel?.isEnabled = audioOn
+
+        case .book?:
+            cell.textLabel?.text  = GameSetting.GameCaption[indexPath.row]
+            cell.imageView?.image = icon("book.fill", color: .systemBlue)
+            cell.accessoryType    = (indexPath.row == GameSetting.GameIndexSelected) ? .checkmark : .none
+
+        default:
+            break
+        }
+
+        return cell
+    }
+}
+
+// MARK: - UITableViewDelegate
+extension SettingViewController: UITableViewDelegate {
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+
+        switch Section(rawValue: indexPath.section) {
+        case .music?:
+            guard GameSetting.AudioOn else { return }
+            GameSetting.FileIndexSelected = indexPath.row
+            tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
+
+        case .book?:
+            GameSetting.GameIndexSelected = indexPath.row
+            tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
+
+        default:
+            break
+        }
+    }
 }
