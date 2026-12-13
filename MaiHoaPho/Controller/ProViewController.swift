@@ -32,7 +32,8 @@ class ProViewController: UIViewController {
     }
 
     private let benefits: [(icon: String, text: String)] = [
-        ("lock.open.fill", "Mở khóa toàn bộ 24 ván Quất Trung Bí"),
+        ("lock.open.fill", "Mở khóa toàn bộ \(GameTitleList.proPartCount) ván cờ Pro, gồm Quất Trung Bí"),
+        ("arrow.down.circle.fill", "Nội dung Pro mới được tự động cập nhật vào ứng dụng"),
         ("checkmark.seal.fill", "Mua một lần, dùng mãi mãi - không phải gói thuê bao"),
         ("iphone", "Dùng trên mọi iPhone cùng Apple ID (bấm \"Khôi phục giao dịch\")"),
         ("heart.fill", "Ủng hộ việc bổ sung thêm sách cờ mới"),
@@ -106,7 +107,7 @@ class ProViewController: UIViewController {
         stack.addArrangedSubview(titleLabel)
 
         let subtitle = UILabel()
-        subtitle.text          = "Bản miễn phí có Mai Hoa Phổ, Những nước cờ hay và Phần 1 của mỗi Cục trong Quất Trung Bí."
+        subtitle.text          = "Bản miễn phí có Mai Hoa Phổ, Những nước cờ hay và phần xem thử của mỗi sách Pro."
         subtitle.font          = .preferredFont(forTextStyle: .subheadline)
         subtitle.textColor     = .secondaryLabel
         subtitle.textAlignment = .center

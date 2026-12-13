@@ -22,7 +22,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
-        
+
         // Audio session setting
         do{
             let audioSession = AVAudioSession.sharedInstance()
@@ -32,25 +32,31 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         catch{
             print("MaiHoaPho - setCategory failed: \(error.localizedDescription)")
         }
-        
+
+        // Content catalog (bundled or previously downloaded) - must be ready before settings
+        _ = ContentStore.shared
+
         // Load setting from persisten storage
         gamesetting = loadMeals()
-        
+
         // In-app purchase: refresh Pro status + listen for transaction updates
         StoreManager.shared.start()
-        
+
+        // Download new content in the background (active at next launch)
+        ContentStore.shared.checkForUpdates()
+
         //FirebaseApp.configure()
-        
+
         // MARK: - Google Admobs
         //GADMobileAds.sharedInstance().start(completionHandler: nil)
-        
+
         // MARK: - MOPUB
         /*let sdkConfig = MPMoPubConfiguration(adUnitIdForAppInitialization: "c00a041766ee43b09e6c5eb697166d7b")
         sdkConfig.loggingLevel = .info
         MoPub.sharedInstance().initializeSdk(with: sdkConfig) {
             NSLog("SDK initialization complete")
         }*/
-        
+
         return true
     }
 
@@ -92,7 +98,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             if let error = error as NSError? {
                 // Replace this implementation with code to handle the error appropriately.
                 // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                 
+
                 /*
                  Typical reasons for an error here include:
                  * The parent directory does not exist, cannot be created, or disallows writing.
@@ -122,10 +128,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
     }
-    
+
     // MARK: Persistent storage object
     private var gamesetting = GameSetting()
-    
+
     func saveSetting() {
         let settings = [gamesetting]
         do {
@@ -136,13 +142,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             os_log("MaiHoaPho: Failed to save setting: %{public}@", log: OSLog.default, type: .error, error.localizedDescription)
         }
     }
-    
+
     func loadMeals() -> GameSetting {
         // Same file name/format as before -> settings saved by the old version are still readable
         guard let data = try? Data(contentsOf: GameSetting.ArchiveURL) else {
             return gamesetting      // first launch, no file yet
         }
-        
+
         do {
             let object = try NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSArray.self, GameSetting.self], from: data)
             if let settings = object as? [GameSetting], let first = settings.first {

@@ -19,35 +19,8 @@ class GameSetting: NSObject, NSSecureCoding{
     
     //MARK: NSCoding
     func encode(with aCoder: NSCoder) {
-        // Int - Game Title for Mai Hoa Pho
-        aCoder.encode(GameMaiHoaPhoTitleList.InternalIndex, forKey: PropertyKey.lasttile_maihoapho)
-        
-        // Int - Game Title for Mai Hoa Pho
-        aCoder.encode(GameMaiHoaPhoTitleList.lastTitleSection, forKey: PropertyKey.lastsection_maihoapho)
-        
-        // Int - Game Title for Mai Hoa Pho
-        aCoder.encode(GameMaiHoaPhoTitleList.lastTitleRow, forKey: PropertyKey.lastrow_maihoapho)
-        
-        
-        // Int - Game Title for Good game
-        aCoder.encode(GoodGameChinaTitleList.InternalIndex, forKey: PropertyKey.lasttile_goodgame)
-        
-        // Int - Game Title for Good game
-        aCoder.encode(GoodGameChinaTitleList.lastTitleSection, forKey: PropertyKey.lastsection_goodgame)
-        
-        // Int - Game Title for Good game
-        aCoder.encode(GoodGameChinaTitleList.lastTitleRow, forKey: PropertyKey.lastrow_goodgame)
-        
-        
-        // Int - Game Title for Quat Trung Bi
-        aCoder.encode(QuatTrungBiTitleList.InternalIndex, forKey: PropertyKey.lasttile_quattrungbi)
-        
-        // Int - Game Title for Quat Trung Bi
-        aCoder.encode(QuatTrungBiTitleList.lastTitleSection, forKey: PropertyKey.lastsection_quattrungbi)
-        
-        // Int - Game Title for Quat Trung Bi
-        aCoder.encode(QuatTrungBiTitleList.lastTitleRow, forKey: PropertyKey.lastrow_quattrungbi)
-        
+        // Per-book current game is stored by GameTitleList (UserDefaults, by file name).
+        // The old per-book index keys are only read (decoder) to migrate old settings.
         
         // Bool - Game Setting
         aCoder.encode(GameSetting.AudioOn, forKey: PropertyKey.audion)
@@ -69,78 +42,17 @@ class GameSetting: NSObject, NSSecureCoding{
         // Must call designated initializer.
         super.init()
         
-        //MARK: Game title specific setting storage persistent manager
-        // Comeback to the last title played previously.
-        // MARK: Mai Hoa Pho
-        if aDecoder.containsValue(forKey: PropertyKey.lasttile_maihoapho){
-            let lasttile = aDecoder.decodeInteger(forKey: PropertyKey.lasttile_maihoapho)
-            GameMaiHoaPhoTitleList.InternalIndex = Int(lasttile)
-        }
-        else{
-            GameMaiHoaPhoTitleList.InternalIndex = 0
-        }
-        
-        if aDecoder.containsValue(forKey: PropertyKey.lastsection_maihoapho){
-            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastsection_maihoapho)
-            GameMaiHoaPhoTitleList.lastTitleSection = Int(tmp)
-        }
-        else{
-            GameMaiHoaPhoTitleList.lastTitleSection = 0
-        }
-        
-        if aDecoder.containsValue(forKey: PropertyKey.lastrow_maihoapho){
-            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastrow_maihoapho)
-            GameMaiHoaPhoTitleList.lastTitleRow = Int(tmp)
-        }
-        else{
-            GameMaiHoaPhoTitleList.lastTitleRow = 0
-        }
-        
-        // MARK: Good game
-        if aDecoder.containsValue(forKey: PropertyKey.lasttile_goodgame){
-            let lasttile = aDecoder.decodeInteger(forKey: PropertyKey.lasttile_goodgame)
-            GoodGameChinaTitleList.InternalIndex = Int(lasttile)
-        }
-        else{
-            GoodGameChinaTitleList.InternalIndex = 0
-        }
-        
-        if aDecoder.containsValue(forKey: PropertyKey.lastsection_goodgame){
-            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastsection_goodgame)
-            GoodGameChinaTitleList.lastTitleSection = Int(tmp)
-        }
-        else{
-            GoodGameChinaTitleList.lastTitleSection = 0
-        }
-        
-        if aDecoder.containsValue(forKey: PropertyKey.lastrow_goodgame){
-            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastrow_goodgame)
-            GoodGameChinaTitleList.lastTitleRow = Int(tmp)
-        }
-        else{
-            GoodGameChinaTitleList.lastTitleRow = 0
-        }
-        
-        // MARK: Quat Trung Bi (keys are missing in settings saved by older versions -> default 0)
-        if aDecoder.containsValue(forKey: PropertyKey.lasttile_quattrungbi){
-            QuatTrungBiTitleList.InternalIndex = aDecoder.decodeInteger(forKey: PropertyKey.lasttile_quattrungbi)
-        }
-        else{
-            QuatTrungBiTitleList.InternalIndex = 0
-        }
-        
-        if aDecoder.containsValue(forKey: PropertyKey.lastsection_quattrungbi){
-            QuatTrungBiTitleList.lastTitleSection = aDecoder.decodeInteger(forKey: PropertyKey.lastsection_quattrungbi)
-        }
-        else{
-            QuatTrungBiTitleList.lastTitleSection = 0
-        }
-        
-        if aDecoder.containsValue(forKey: PropertyKey.lastrow_quattrungbi){
-            QuatTrungBiTitleList.lastTitleRow = aDecoder.decodeInteger(forKey: PropertyKey.lastrow_quattrungbi)
-        }
-        else{
-            QuatTrungBiTitleList.lastTitleRow = 0
+        //MARK: Migration of settings saved by older versions (index per book)
+        // Old keys hold the index of the last played game of each book.
+        // GameTitleList now stores the file name; migrate once, if not set yet.
+        let legacy: [(bookId: String, key: String)] = [
+            ("maihoapho",   PropertyKey.lasttile_maihoapho),
+            ("goodgame",    PropertyKey.lasttile_goodgame),
+            ("quattrungbi", PropertyKey.lasttile_quattrungbi),
+        ]
+        for item in legacy where aDecoder.containsValue(forKey: item.key) {
+            GameTitleList.migrateLegacyIndex(bookId: item.bookId,
+                                             index: aDecoder.decodeInteger(forKey: item.key))
         }
         
         
@@ -268,14 +180,10 @@ class GameSetting: NSObject, NSSecureCoding{
     }
     
     // MARK: Static method to update data from view controller
-    private static var mGameCaption = [
-        "Mai Hoa Phổ",
-        "Những nước cờ hay",
-        "Quất Trung Bí",
-        ]
+    // Book names (Settings screen) = books of the active content catalog
     static var GameCaption:[String]{
         get{
-            return self.mGameCaption
+            return ContentStore.shared.catalog.books.map { $0.title }
         }
     }
     
@@ -285,8 +193,8 @@ class GameSetting: NSObject, NSSecureCoding{
             return self.mGameIndexSelected
         }
         set (newvalue){
-            if newvalue >= mGameCaption.count {
-                self.mGameIndexSelected = mGameCaption.count - 1
+            if newvalue >= GameCaption.count {
+                self.mGameIndexSelected = GameCaption.count - 1
             }
             else if newvalue < 0 {
                 self.mGameIndexSelected = 0

@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0E022A3930CEAFD5003F9F8A /* QuatTrungBiTitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */; };
 		0E28FF022F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEA2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 */; };
 		0E28FF032F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEB2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 */; };
 		0E28FF042F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEC2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13 */; };
@@ -36,6 +35,9 @@
 		0EC4FA7C2279E17800BD3051 /* phao_dau_hoanh_xe_that_lo_ma_chong_binh_phong_ma in Resources */ = {isa = PBXBuildFile; fileRef = 0EC4FA7B2279E17800BD3051 /* phao_dau_hoanh_xe_that_lo_ma_chong_binh_phong_ma */; };
 		0EE0F7F030CEE9D200C5D3F1 /* ProViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE0F7EF30CEE9D200C5D3F1 /* ProViewController.swift */; };
 		0EE0F7F230CEE9ED00C5D3F1 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F130CEE9ED00C5D3F1 /* StoreManager.swift */; };
+		0EE0F7F430CEF26700C5D3F1 /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F330CEF26700C5D3F1 /* catalog.json */; };
+		0EE0F7F730CEF2C700C5D3F1 /* ContentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F530CEF2C700C5D3F1 /* ContentStore.swift */; };
+		0EE0F7F830CEF2C700C5D3F1 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE0F7F630CEF2C700C5D3F1 /* Catalog.swift */; };
 		0EE5A6BD23521B0B00C73F92 /* Readme in Resources */ = {isa = PBXBuildFile; fileRef = 0EE5A6BC23521B0B00C73F92 /* Readme */; };
 		C604114621DA64600080C40E /* khoi_binh_cuc_chong_binh_phao_no_tot in Resources */ = {isa = PBXBuildFile; fileRef = C604114521DA645F0080C40E /* khoi_binh_cuc_chong_binh_phao_no_tot */; };
 		C604114821DB0D080080C40E /* trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha in Resources */ = {isa = PBXBuildFile; fileRef = C604114721DB0D080080C40E /* trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha */; };
@@ -297,9 +299,7 @@
 		C635E80F216A0C000028EA3E /* Data.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = C635E80D216A0C000028EA3E /* Data.mp3 */; };
 		C635E810216A0C000028EA3E /* ConDuongXuaEmDi.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = C635E80E216A0C000028EA3E /* ConDuongXuaEmDi.mp3 */; };
 		C638645421C4A04F005EA50D /* thuan_phao_truc_xa_doi_hoanh_xa in Resources */ = {isa = PBXBuildFile; fileRef = C638645321C4A04F005EA50D /* thuan_phao_truc_xa_doi_hoanh_xa */; };
-		C638645621C4A329005EA50D /* GameMaiHoaPhoTitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C638645521C4A329005EA50D /* GameMaiHoaPhoTitleList.swift */; };
 		C638645821C4A394005EA50D /* GameTitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C638645721C4A394005EA50D /* GameTitleList.swift */; };
-		C638645A21C4A5E6005EA50D /* GoodGameChinaTitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C638645921C4A5E6005EA50D /* GoodGameChinaTitleList.swift */; };
 		C63CBFE8214B593F001863E0 /* StringExten.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63CBFE7214B593F001863E0 /* StringExten.swift */; };
 		C63DC4912136CE9600776DEA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63DC4902136CE9600776DEA /* AppDelegate.swift */; };
 		C63DC4932136CE9600776DEA /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63DC4922136CE9600776DEA /* ViewController.swift */; };
@@ -456,7 +456,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = QuatTrungBiTitleList.swift; path = MaiHoaPho/Game/QuatTrungBiTitleList.swift; sourceTree = SOURCE_ROOT; };
 		0E28FEEA2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8; sourceTree = "<group>"; };
 		0E28FEEB2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4; sourceTree = "<group>"; };
 		0E28FEEC2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13; sourceTree = "<group>"; };
@@ -485,6 +484,9 @@
 		0EC4FA7B2279E17800BD3051 /* phao_dau_hoanh_xe_that_lo_ma_chong_binh_phong_ma */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = phao_dau_hoanh_xe_that_lo_ma_chong_binh_phong_ma; sourceTree = "<group>"; };
 		0EE0F7EF30CEE9D200C5D3F1 /* ProViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProViewController.swift; sourceTree = "<group>"; };
 		0EE0F7F130CEE9ED00C5D3F1 /* StoreManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
+		0EE0F7F330CEF26700C5D3F1 /* catalog.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
+		0EE0F7F530CEF2C700C5D3F1 /* ContentStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentStore.swift; sourceTree = "<group>"; };
+		0EE0F7F630CEF2C700C5D3F1 /* Catalog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
 		0EE5A6BC23521B0B00C73F92 /* Readme */ = {isa = PBXFileReference; lastKnownFileType = text; path = Readme; sourceTree = "<group>"; };
 		C604114521DA645F0080C40E /* khoi_binh_cuc_chong_binh_phao_no_tot */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = khoi_binh_cuc_chong_binh_phao_no_tot; sourceTree = "<group>"; };
 		C604114721DB0D080080C40E /* trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = trung_phao_hoanh_xe_that_lo_ma_chong_binh_phong_ma_huu_phao_qua_ha; sourceTree = "<group>"; };
@@ -746,9 +748,7 @@
 		C635E80D216A0C000028EA3E /* Data.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = Data.mp3; sourceTree = "<group>"; };
 		C635E80E216A0C000028EA3E /* ConDuongXuaEmDi.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = ConDuongXuaEmDi.mp3; sourceTree = "<group>"; };
 		C638645321C4A04F005EA50D /* thuan_phao_truc_xa_doi_hoanh_xa */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_truc_xa_doi_hoanh_xa; sourceTree = "<group>"; };
-		C638645521C4A329005EA50D /* GameMaiHoaPhoTitleList.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GameMaiHoaPhoTitleList.swift; sourceTree = "<group>"; };
 		C638645721C4A394005EA50D /* GameTitleList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTitleList.swift; sourceTree = "<group>"; };
-		C638645921C4A5E6005EA50D /* GoodGameChinaTitleList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoodGameChinaTitleList.swift; sourceTree = "<group>"; };
 		C63CBFE7214B593F001863E0 /* StringExten.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExten.swift; sourceTree = "<group>"; };
 		C63DC48D2136CE9600776DEA /* MaiHoaPho.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MaiHoaPho.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C63DC4902136CE9600776DEA /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -977,8 +977,9 @@
 		C61329FF214E24D90079F65F /* Game */ = {
 			isa = PBXGroup;
 			children = (
+				0EE0F7F630CEF2C700C5D3F1 /* Catalog.swift */,
+				0EE0F7F530CEF2C700C5D3F1 /* ContentStore.swift */,
 				0EE0F7F130CEE9ED00C5D3F1 /* StoreManager.swift */,
-				C638645521C4A329005EA50D /* GameMaiHoaPhoTitleList.swift */,
 				C6ED3C5A214A00FB0097B643 /* ChessFileHandler.swift */,
 				C680F45A2140BDAC00CE6122 /* UIImageExten.swift */,
 				C68C40C92142684100926445 /* ChessRule.swift */,
@@ -988,7 +989,6 @@
 				C633D79221548BC700101E11 /* LastStepPiece.swift */,
 				C6F113602160EDCA00B3938A /* GameSetting.swift */,
 				C638645721C4A394005EA50D /* GameTitleList.swift */,
-				C638645921C4A5E6005EA50D /* GoodGameChinaTitleList.swift */,
 			);
 			path = Game;
 			sourceTree = "<group>";
@@ -997,7 +997,6 @@
 			isa = PBXGroup;
 			children = (
 				0EE0F7EF30CEE9D200C5D3F1 /* ProViewController.swift */,
-				0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */,
 				C684DFC72138DA7E004B54B2 /* SubGameBoardViewController.swift */,
 				C621A7E3213D673200732AD0 /* MainGameViewController.swift */,
 				C6132A03214E4D250079F65F /* GameListViewController.swift */,
@@ -1429,6 +1428,7 @@
 		C63DC48F2136CE9600776DEA /* MaiHoaPho */ = {
 			isa = PBXGroup;
 			children = (
+				0EE0F7F330CEF26700C5D3F1 /* catalog.json */,
 				C61734122161200A00DD201B /* Music */,
 				C6132A00214E25170079F65F /* Controller */,
 				C61329FF214E24D90079F65F /* Game */,
@@ -1733,6 +1733,7 @@
 				C61329AE214E23850079F65F /* len_xe_thoai_phao_pha_phao_8_qua_ha_p8 in Resources */,
 				C645AD12219B2FBC00BB6236 /* cong_truc_xa_thu_ha_tai_bo_si_giac_phao_p7 in Resources */,
 				C61329BC214E23850079F65F /* tuan_ha_phao_cong_hoanh_xa_part12 in Resources */,
+				0EE0F7F430CEF26700C5D3F1 /* catalog.json in Resources */,
 				C6D2CB6121A399F9006C7546 /* cong_tien_xe_phai_binh_phao_doi_xe_p13 in Resources */,
 				0E690C882277FC3500CEBA1C /* phao_dau_chong_phan_cung_ma in Resources */,
 				C6AAB8B32199145400F2713A /* cong_truc_xa_qua_ha_ap_ma_si_giac_phao_p8 in Resources */,
@@ -2008,15 +2009,14 @@
 				C621A7E4213D673200732AD0 /* MainGameViewController.swift in Sources */,
 				0EE0F7F030CEE9D200C5D3F1 /* ProViewController.swift in Sources */,
 				C684DFC82138DA7E004B54B2 /* SubGameBoardViewController.swift in Sources */,
-				C638645A21C4A5E6005EA50D /* GoodGameChinaTitleList.swift in Sources */,
+				0EE0F7F730CEF2C700C5D3F1 /* ContentStore.swift in Sources */,
 				C6F113612160EDCA00B3938A /* GameSetting.swift in Sources */,
 				C680F45B2140BDAC00CE6122 /* UIImageExten.swift in Sources */,
 				C6F1135F2160E68300B3938A /* SettingViewController.swift in Sources */,
-				0E022A3930CEAFD5003F9F8A /* QuatTrungBiTitleList.swift in Sources */,
-				C638645621C4A329005EA50D /* GameMaiHoaPhoTitleList.swift in Sources */,
 				C638645821C4A394005EA50D /* GameTitleList.swift in Sources */,
 				C63DC4932136CE9600776DEA /* ViewController.swift in Sources */,
 				C631B16B213F7ADB001709B6 /* GameGrid.swift in Sources */,
+				0EE0F7F830CEF2C700C5D3F1 /* Catalog.swift in Sources */,
 				C63DC4992136CE9600776DEA /* MaiHoaPho.xcdatamodeld in Sources */,
 				C63DC4912136CE9600776DEA /* AppDelegate.swift in Sources */,
 				0EE0F7F230CEE9ED00C5D3F1 /* StoreManager.swift in Sources */,

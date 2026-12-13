@@ -273,7 +273,7 @@ class GameListViewController: UITableViewController {
     }
     
     override func viewDidAppear(_ animated: Bool) {
-        let rowToSelect = NSIndexPath(row: GameTitleList.lastTitleRow, section: GameTitleList.lastTitleSection)  
+        let rowToSelect = NSIndexPath(row: GameTitleList.lastTitleRow, section: GameTitleList.lastTitleSection)
         self.tableView.selectRow(at: rowToSelect as IndexPath, animated: true, scrollPosition: UITableView.ScrollPosition.middle)
     }
     

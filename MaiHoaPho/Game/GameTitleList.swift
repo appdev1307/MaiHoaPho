@@ -5,15 +5,17 @@
 //  Created by ngoctam on 12/15/18.
 //  Copyright © 2018 ngoctam. All rights reserved.
 //
-//  Facade over the book title lists. GameSetting.GameIndexSelected
-//  follows the order of GameSetting.GameCaption:
-//      0 - Mai Hoa Phổ        -> GameMaiHoaPhoTitleList
-//      1 - Những nước cờ hay  -> GoodGameChinaTitleList
-//      2 - Quất Trung Bí      -> QuatTrungBiTitleList
+//  Facade over the content catalog (ContentStore.shared.catalog).
+//  GameSetting.GameIndexSelected = index of the book in catalog.books.
+//
+//  The API is the same as before (FileName, SectionName, subSectionNumbers...),
+//  so GameListViewController / SubGameBoardViewController need no change.
+//
+//  Per-book state (current game) is stored by FILE NAME in UserDefaults,
+//  so it stays correct when a new catalog adds/reorders parts.
 //
 
 import Foundation
-//import GoogleMobileAds
 
 class GameTitleList{
     private static var mInitialAdsNum = 0;
@@ -34,19 +36,144 @@ class GameTitleList{
         }
     }
 
-    // MARK: - Book selection
-    private enum Book {
-        case maiHoaPho
-        case goodGame
-        case quatTrungBi
+    // MARK: - Current book
+    private static var catalog: Catalog {
+        return ContentStore.shared.catalog
     }
 
-    private static var book: Book {
-        switch GameSetting.GameIndexSelected {
-        case 1:  return .goodGame
-        case 2:  return .quatTrungBi
-        default: return .maiHoaPho
+    private static var book: CatalogBook {
+        let books = catalog.books
+        let index = GameSetting.GameIndexSelected
+        return books[(index >= 0 && index < books.count) ? index : 0]
+    }
+
+    // MARK: - Forwarded data (same API as before)
+    static var TreeLevel: Int {
+        return book.treeLevel
+    }
+
+    static var FileName: [String] {
+        return book.parts.map { $0.file }
+    }
+
+    // Level 3: chapter names. Level 1: one row title per game.
+    static var SectionName: [String] {
+        if book.treeLevel == 3 {
+            return book.chapters.map { $0.title }
         }
+        return book.parts.map { $0.title ?? $0.file }
+    }
+
+    // Level 3: number of "Cục" in each chapter. Level 1: [number of games].
+    static var SectionNumbers: [Int] {
+        if book.treeLevel == 3 {
+            return book.chapters.map { $0.sections.count }
+        }
+        return [book.parts.count]
+    }
+
+    // Level 3: "Cục" names (all chapters). Level 1: game titles.
+    static var subSectionName: [String] {
+        if book.treeLevel == 3 {
+            return book.sections.map { $0.title }
+        }
+        return SectionName
+    }
+
+    // Level 3: number of parts in each "Cục". Level 1: [number of games].
+    static var subSectionNumbers: [Int] {
+        if book.treeLevel == 3 {
+            return book.sections.map { $0.parts.count }
+        }
+        return SectionNumbers
+    }
+
+    // MARK: - Per-book state
+    private static var resetRequests: [String: Bool] = [:]
+
+    private static func stateKey(_ bookId: String) -> String {
+        return "MaiHoaPho.book.\(bookId).file"
+    }
+
+    static var ResetRequest: Bool {
+        return resetRequests[book.id] ?? false
+    }
+
+    // Index of the current game in FileName
+    static var InternalIndex: Int {
+        get {
+            let files = FileName
+            if let saved = UserDefaults.standard.string(forKey: stateKey(book.id)),
+               let index = files.firstIndex(of: saved) {
+                return index
+            }
+            return 0
+        }
+        set (newvalue) {
+            let files = FileName
+            guard !files.isEmpty else { return }
+            let index = min(max(newvalue, 0), files.count - 1)
+            if index != InternalIndex {
+                resetRequests[book.id] = true
+            }
+            UserDefaults.standard.set(files[index], forKey: stateKey(book.id))
+        }
+    }
+
+    // Settings saved by older app versions (index based) -> file based state
+    static func migrateLegacyIndex(bookId: String, index: Int) {
+        guard UserDefaults.standard.string(forKey: stateKey(bookId)) == nil,
+              let legacyBook = catalog.books.first(where: { $0.id == bookId }) else { return }
+        let files = legacyBook.parts.map { $0.file }
+        guard index >= 0, index < files.count else { return }
+        UserDefaults.standard.set(files[index], forKey: stateKey(bookId))
+    }
+
+    static func getFileName() -> String {
+        // Never load a locked title (e.g. Pro refunded). Index 0 is always free.
+        if isLocked(fileIndex: InternalIndex) {
+            InternalIndex = 0
+        }
+        resetRequests[book.id] = false
+
+        let files = FileName
+        let index = InternalIndex
+        return files.isEmpty ? "" : files[min(index, files.count - 1)]
+    }
+
+    // MARK: - Position of the current game in the title list (for highlighting)
+    // Computed from InternalIndex, so it is always a valid row of the current catalog.
+    // Setters are kept for compatibility with GameListViewController and ignored.
+    private static var listPosition: (section: Int, row: Int) {
+        let target = InternalIndex
+        if book.treeLevel != 3 {
+            return (0, target)
+        }
+        var fileIndex = 0
+        for (chapterIndex, chapter) in book.chapters.enumerated() {
+            var row = 0
+            for section in chapter.sections {
+                row += 1   // "Cục" header row
+                for _ in section.parts {
+                    if fileIndex == target {
+                        return (chapterIndex, row)
+                    }
+                    fileIndex += 1
+                    row += 1
+                }
+            }
+        }
+        return (0, 0)
+    }
+
+    static var lastTitleRow: Int {
+        get { return listPosition.row }
+        set { }
+    }
+
+    static var lastTitleSection: Int {
+        get { return listPosition.section }
+        set { }
     }
 
     // MARK: - Pro lock
@@ -55,146 +182,26 @@ class GameTitleList{
         if StoreManager.isPro {
             return false
         }
-        switch book {
-        case .quatTrungBi: return !QuatTrungBiTitleList.isFreePreview(fileIndex: fileIndex)
-        default:           return false
-        }
-    }
-    
-    // MARK: - Forwarded data
-    static var FileName:[String] {
-        get {
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.FileName
-            case .goodGame:    return GoodGameChinaTitleList.FileName
-            case .quatTrungBi: return QuatTrungBiTitleList.FileName
+        var start = 0
+        for section in book.sections {
+            let count = section.parts.count
+            if fileIndex < start + count {
+                guard book.isProSection(section) else { return false }
+                return (fileIndex - start) >= book.freeParts(of: section)
             }
+            start += count
         }
+        return false
     }
 
-    static func getFileName() -> String {
-        // Never load a locked title (e.g. Pro refunded, or a saved index from before)
-        // Index 0 is always free (first part of the first "Cục").
-        if isLocked(fileIndex: InternalIndex) {
-            InternalIndex = 0
+    // Number of parts that need Pro in the whole catalog (for the Pro screen)
+    static var proPartCount: Int {
+        var count = 0
+        for b in catalog.books {
+            for section in b.sections where b.isProSection(section) {
+                count += max(0, section.parts.count - b.freeParts(of: section))
+            }
         }
-        
-        switch book {
-        case .maiHoaPho:   return GameMaiHoaPhoTitleList.getFileName()
-        case .goodGame:    return GoodGameChinaTitleList.getFileName()
-        case .quatTrungBi: return QuatTrungBiTitleList.getFileName()
-        }
+        return count
     }
-
-    static var subSectionNumbers: [Int]{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.subSectionNumbers
-            case .goodGame:    return GoodGameChinaTitleList.SectionNumbers
-            case .quatTrungBi: return QuatTrungBiTitleList.subSectionNumbers
-            }
-        }
-    }
-
-    static var subSectionName:[String]{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.subSectionName
-            case .goodGame:    return GoodGameChinaTitleList.SectionName
-            case .quatTrungBi: return QuatTrungBiTitleList.subSectionName
-            }
-        }
-    }
-
-    static var SectionNumbers: [Int]{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.SectionNumbers
-            case .goodGame:    return GoodGameChinaTitleList.SectionNumbers
-            case .quatTrungBi: return QuatTrungBiTitleList.SectionNumbers
-            }
-        }
-    }
-
-    static var SectionName:[String]{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.SectionName
-            case .goodGame:    return GoodGameChinaTitleList.SectionName
-            case .quatTrungBi: return QuatTrungBiTitleList.SectionName
-            }
-        }
-    }
-
-    static var ResetRequest: Bool{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.ResetRequest
-            case .goodGame:    return GoodGameChinaTitleList.ResetRequest
-            case .quatTrungBi: return QuatTrungBiTitleList.ResetRequest
-            }
-        }
-    }
-
-    static var InternalIndex: Int {
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.InternalIndex
-            case .goodGame:    return GoodGameChinaTitleList.InternalIndex
-            case .quatTrungBi: return QuatTrungBiTitleList.InternalIndex
-            }
-        }
-        set (newvalue){
-            switch book {
-            case .maiHoaPho:   GameMaiHoaPhoTitleList.InternalIndex = newvalue
-            case .goodGame:    GoodGameChinaTitleList.InternalIndex = newvalue
-            case .quatTrungBi: QuatTrungBiTitleList.InternalIndex   = newvalue
-            }
-        }
-    }
-
-    static var lastTitleRow:Int{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.lastTitleRow
-            case .goodGame:    return GoodGameChinaTitleList.lastTitleRow
-            case .quatTrungBi: return QuatTrungBiTitleList.lastTitleRow
-            }
-        }
-        set (newvalue){
-            switch book {
-            case .maiHoaPho:   GameMaiHoaPhoTitleList.lastTitleRow = newvalue
-            case .goodGame:    GoodGameChinaTitleList.lastTitleRow = newvalue
-            case .quatTrungBi: QuatTrungBiTitleList.lastTitleRow   = newvalue
-            }
-        }
-    }
-
-    static var lastTitleSection:Int{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.lastTitleSection
-            case .goodGame:    return GoodGameChinaTitleList.lastTitleSection
-            case .quatTrungBi: return QuatTrungBiTitleList.lastTitleSection
-            }
-        }
-        set (newvalue){
-            switch book {
-            case .maiHoaPho:   GameMaiHoaPhoTitleList.lastTitleSection = newvalue
-            case .goodGame:    GoodGameChinaTitleList.lastTitleSection = newvalue
-            case .quatTrungBi: QuatTrungBiTitleList.lastTitleSection   = newvalue
-            }
-        }
-    }
-
-    static var TreeLevel: Int{
-        get{
-            switch book {
-            case .maiHoaPho:   return GameMaiHoaPhoTitleList.TreeLevel
-            case .goodGame:    return GoodGameChinaTitleList.TreeLevel
-            case .quatTrungBi: return QuatTrungBiTitleList.TreeLevel
-            }
-        }
-    }
-
 }
