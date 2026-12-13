@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0E022A3930CEAFD5003F9F8A /* QuatTrungBiTitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */; };
-		0E27894E235212FB00E27FA0 /* Podfile in Resources */ = {isa = PBXBuildFile; fileRef = 0E27894D235212FB00E27FA0 /* Podfile */; };
 		0E28FF022F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEA2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 */; };
 		0E28FF032F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEB2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 */; };
 		0E28FF042F780EAE00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13 in Resources */ = {isa = PBXBuildFile; fileRef = 0E28FEEC2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13 */; };
@@ -456,7 +455,6 @@
 
 /* Begin PBXFileReference section */
 		0E022A3830CEAFD4003F9F8A /* QuatTrungBiTitleList.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = QuatTrungBiTitleList.swift; path = MaiHoaPho/Game/QuatTrungBiTitleList.swift; sourceTree = SOURCE_ROOT; };
-		0E27894D235212FB00E27FA0 /* Podfile */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Podfile; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		0E28FEEA2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p8; sourceTree = "<group>"; };
 		0E28FEEB2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p4; sourceTree = "<group>"; };
 		0E28FEEC2F780EAC00E6A114 /* thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = thuan_phao_hoanh_xa_pha_truc_xa_phi_ma_cuc_p13; sourceTree = "<group>"; };
@@ -1404,7 +1402,6 @@
 		C63DC4842136CE9600776DEA = {
 			isa = PBXGroup;
 			children = (
-				0E27894D235212FB00E27FA0 /* Podfile */,
 				C63DC48F2136CE9600776DEA /* MaiHoaPho */,
 				C63DC4A72136CE9600776DEA /* MaiHoaPhoTests */,
 				C63DC4B22136CE9600776DEA /* MaiHoaPhoUITests */,
@@ -1881,7 +1878,6 @@
 				C6DA2B6121A05819008EBF58 /* tuan_ha_xa_cong_xa_thu_ha_khau_doai_tot_p4 in Resources */,
 				C6132940214E23850079F65F /* len_xe_pha_xe_qua_ha_an_to_de_ma_part14 in Resources */,
 				C61329B4214E23850079F65F /* pha_xe_tuan_ha_an_tot_bat_tuong_part13 in Resources */,
-				0E27894E235212FB00E27FA0 /* Podfile in Resources */,
 				C6132989214E23850079F65F /* pha_xe_tuan_ha_an_tot_bat_tuong_p3 in Resources */,
 				C61329F5214E23860079F65F /* tuan_ha_phao_cong_hoanh_xa_part8 in Resources */,
 				C645AD14219B2FBC00BB6236 /* cong_truc_xa_thu_ha_tai_bo_si_giac_phao_p10 in Resources */,
