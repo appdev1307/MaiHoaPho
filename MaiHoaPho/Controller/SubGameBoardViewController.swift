@@ -27,6 +27,13 @@ class SubGameBoardViewController: UIViewController {
     
     var boardlayer = CALayer()
     
+    // Board + grid live inside this container. Only the container is moved,
+    // so pieces always keep the same position relative to the board.
+    var boardContainer = CALayer()
+    
+    // Fixed top margin of the board inside the game board view (points)
+    let BoardTopMargin: CGFloat = 0
+    
     // Game grid to store chess pieces
     var gamegrid: GameGrid? = nil
     
@@ -70,26 +77,14 @@ class SubGameBoardViewController: UIViewController {
         
         if bfirstinit == false {
             let boardimage = UIImage(named: "WOOD.png")
+            let boardSize  = boardimage?.size ?? CGSize(width: 320, height: 354)
             
-            // Loading image without any scaling ratio
-            var wdelta = self.view.bounds.size.width - (boardimage?.size.width)!
-            var hdelta = self.view.bounds.size.height - (boardimage?.size.height)!
+            // No animation while (re)building the board
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
             
-            if wdelta < 0 {
-                wdelta = 0
-            }
-            else{
-                wdelta = wdelta / 2
-            }
-            
-            if hdelta < (boardimage?.size.height)! {
-                hdelta = 0
-            }
-            else{
-                hdelta = hdelta / 5
-            }
-            boardlayer.frame = CGRect(x: wdelta, y: hdelta, width: (boardimage?.size.width)!, height: (boardimage?.size.height)!)
-            
+            // Board and grid are positioned relative to the container (always 0,0 based)
+            boardlayer.frame = CGRect(origin: .zero, size: boardSize)
             boardlayer.contents = boardimage?.cgImage
             boardlayer.contentsGravity = CALayerContentsGravity.center
             
@@ -98,17 +93,46 @@ class SubGameBoardViewController: UIViewController {
             
             gamegrid?.chessHandlerInit(FileName: GameTitleList.getFileName())
             
-            // Anchor point of the grid
-            gamegrid?.doInit(X: (GridX + Int(wdelta)), y: (GridY + Int(hdelta)), cellheight: CellHight, cellwidth: CellWidth)
+            // Anchor point of the grid - fixed, no dependency on view size
+            gamegrid?.doInit(X: GridX, y: GridY, cellheight: CellHight, cellwidth: CellWidth)
             
-            // Add Game board as one sub-layer
-            getlayer().addSublayer(boardlayer)
-            getlayer().addSublayer(gamegrid!)
+            boardContainer.frame = CGRect(origin: boardOrigin(boardSize: boardSize), size: boardSize)
+            boardContainer.addSublayer(boardlayer)
+            boardContainer.addSublayer(gamegrid!)
+            
+            if boardContainer.superlayer == nil {
+                getlayer().addSublayer(boardContainer)
+            }
+            
+            CATransaction.commit()
             
             bfirstinit = true
         }
         else{
             // Do nothing
+        }
+    }
+    
+    // Horizontal: centered. Vertical: fixed top margin.
+    // Computed from the CURRENT view size; re-applied in viewDidLayoutSubviews
+    // because doFirstInit() is first called from prepare(for:segue:), before Auto Layout
+    // has given this view its real size (it still has the storyboard size 320x410 then).
+    private func boardOrigin(boardSize: CGSize) -> CGPoint {
+        let x = max(0, (self.view.bounds.width - boardSize.width) / 2)
+        return CGPoint(x: x.rounded(), y: BoardTopMargin)
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        
+        guard bfirstinit else { return }
+        
+        let newOrigin = boardOrigin(boardSize: boardContainer.bounds.size)
+        if boardContainer.frame.origin != newOrigin {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            boardContainer.frame.origin = newOrigin
+            CATransaction.commit()
         }
     }
     

@@ -10,7 +10,9 @@
 import Foundation
 import os.log
 
-class GameSetting: NSObject, NSCoding{
+class GameSetting: NSObject, NSSecureCoding{
+    
+    static var supportsSecureCoding: Bool = true
     
     override init() {
     }
@@ -61,7 +63,7 @@ class GameSetting: NSObject, NSCoding{
         // Comeback to the last title played previously.
         // MARK: Mai Hoa Pho
         if aDecoder.containsValue(forKey: PropertyKey.lasttile_maihoapho){
-            let lasttile = aDecoder.decodeCInt(forKey: PropertyKey.lasttile_maihoapho)
+            let lasttile = aDecoder.decodeInteger(forKey: PropertyKey.lasttile_maihoapho)
             GameMaiHoaPhoTitleList.InternalIndex = Int(lasttile)
         }
         else{
@@ -69,7 +71,7 @@ class GameSetting: NSObject, NSCoding{
         }
         
         if aDecoder.containsValue(forKey: PropertyKey.lastsection_maihoapho){
-            let tmp = aDecoder.decodeCInt(forKey: PropertyKey.lastsection_maihoapho)
+            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastsection_maihoapho)
             GameMaiHoaPhoTitleList.lastTitleSection = Int(tmp)
         }
         else{
@@ -77,7 +79,7 @@ class GameSetting: NSObject, NSCoding{
         }
         
         if aDecoder.containsValue(forKey: PropertyKey.lastrow_maihoapho){
-            let tmp = aDecoder.decodeCInt(forKey: PropertyKey.lastrow_maihoapho)
+            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastrow_maihoapho)
             GameMaiHoaPhoTitleList.lastTitleRow = Int(tmp)
         }
         else{
@@ -86,7 +88,7 @@ class GameSetting: NSObject, NSCoding{
         
         // MARK: Good game
         if aDecoder.containsValue(forKey: PropertyKey.lasttile_goodgame){
-            let lasttile = aDecoder.decodeCInt(forKey: PropertyKey.lasttile_goodgame)
+            let lasttile = aDecoder.decodeInteger(forKey: PropertyKey.lasttile_goodgame)
             GoodGameChinaTitleList.InternalIndex = Int(lasttile)
         }
         else{
@@ -94,7 +96,7 @@ class GameSetting: NSObject, NSCoding{
         }
         
         if aDecoder.containsValue(forKey: PropertyKey.lastsection_goodgame){
-            let tmp = aDecoder.decodeCInt(forKey: PropertyKey.lastsection_goodgame)
+            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastsection_goodgame)
             GoodGameChinaTitleList.lastTitleSection = Int(tmp)
         }
         else{
@@ -102,7 +104,7 @@ class GameSetting: NSObject, NSCoding{
         }
         
         if aDecoder.containsValue(forKey: PropertyKey.lastrow_goodgame){
-            let tmp = aDecoder.decodeCInt(forKey: PropertyKey.lastrow_goodgame)
+            let tmp = aDecoder.decodeInteger(forKey: PropertyKey.lastrow_goodgame)
             GoodGameChinaTitleList.lastTitleRow = Int(tmp)
         }
         else{
@@ -131,8 +133,9 @@ class GameSetting: NSObject, NSCoding{
         
         // The file index is required.
         if aDecoder.containsValue(forKey: PropertyKey.fileindex){
-            let fileindex = aDecoder.decodeCInt(forKey: PropertyKey.fileindex)
-            GameSetting.FileIndexSelected = Int(fileindex)
+            let fileindex = aDecoder.decodeInteger(forKey: PropertyKey.fileindex)
+            // Clamp: an out-of-range index would crash FileName[FileIndexSelected] in doPlayMusic()
+            GameSetting.FileIndexSelected = (fileindex >= 0 && fileindex < GameSetting.FileName.count) ? fileindex : 0
         }
         else{
             GameSetting.FileIndexSelected = 0
@@ -140,7 +143,7 @@ class GameSetting: NSObject, NSCoding{
         
         // The game selection is required.
         if aDecoder.containsValue(forKey: PropertyKey.gameselection){
-            let gameindex = aDecoder.decodeCInt(forKey: PropertyKey.gameselection)
+            let gameindex = aDecoder.decodeInteger(forKey: PropertyKey.gameselection)
             GameSetting.GameIndexSelected = Int(gameindex)
         }
         else{
@@ -149,7 +152,7 @@ class GameSetting: NSObject, NSCoding{
         
         // The Ads request number.
         /*if aDecoder.containsValue(forKey: PropertyKey.AdsRequest){
-            let AdsRequest = aDecoder.decodeCInt(forKey: PropertyKey.AdsRequest)
+            let AdsRequest = aDecoder.decodeInteger(forKey: PropertyKey.AdsRequest)
             GameTitleList.InitialAdsNum = Int(AdsRequest)
         }
         else{

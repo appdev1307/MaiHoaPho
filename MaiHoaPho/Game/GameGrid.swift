@@ -353,8 +353,9 @@ class GameGrid: CALayer {
     }
     
     func isInside(X x:Int, Y y:Int) -> Bool {
-        if x < 0 || x > gamegridrow
-            || y < 0 || y > gamegridcolumn{
+        // Valid rows: 0..<gamegridrow (0-9), valid columns: 0..<gamegridcolumn (0-8)
+        if x < 0 || x >= gamegridrow
+            || y < 0 || y >= gamegridcolumn{
             return false
         }
         return true

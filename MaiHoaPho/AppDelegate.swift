@@ -34,7 +34,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
         
         // Load setting from persisten storage
-        gamesetting = loadMeals()!
+        gamesetting = loadMeals()
         
         //FirebaseApp.configure()
         
@@ -125,23 +125,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func saveSetting() {
         let settings = [gamesetting]
-        let isSuccessfulSave = NSKeyedArchiver.archiveRootObject(settings, toFile: GameSetting.ArchiveURL.path)
-        if isSuccessfulSave {
+        do {
+            let data = try NSKeyedArchiver.archivedData(withRootObject: settings, requiringSecureCoding: true)
+            try data.write(to: GameSetting.ArchiveURL, options: .atomic)
             os_log("MaiHoaPho: setting successfully saved.", log: OSLog.default, type: .debug)
-        } else {
-            os_log("MaiHoaPho: Failed to save setting...", log: OSLog.default, type: .error)
+        } catch {
+            os_log("MaiHoaPho: Failed to save setting: %{public}@", log: OSLog.default, type: .error, error.localizedDescription)
         }
     }
     
-    func loadMeals() -> GameSetting?  {
-        let settings = NSKeyedUnarchiver.unarchiveObject(withFile: GameSetting.ArchiveURL.path) as? [GameSetting]
+    func loadMeals() -> GameSetting {
+        // Same file name/format as before -> settings saved by the old version are still readable
+        guard let data = try? Data(contentsOf: GameSetting.ArchiveURL) else {
+            return gamesetting      // first launch, no file yet
+        }
         
-        if (settings?[0]) != nil{
-            return settings?[0]
+        do {
+            let object = try NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSArray.self, GameSetting.self], from: data)
+            if let settings = object as? [GameSetting], let first = settings.first {
+                return first
+            }
+        } catch {
+            os_log("MaiHoaPho: Failed to load setting: %{public}@", log: OSLog.default, type: .error, error.localizedDescription)
         }
-        else{
-            return gamesetting
-        }
+        return gamesetting
     }
 
 }
