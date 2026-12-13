@@ -36,6 +36,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Load setting from persisten storage
         gamesetting = loadMeals()
         
+        // In-app purchase: refresh Pro status + listen for transaction updates
+        StoreManager.shared.start()
+        
         //FirebaseApp.configure()
         
         // MARK: - Google Admobs

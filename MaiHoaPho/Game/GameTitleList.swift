@@ -49,6 +49,18 @@ class GameTitleList{
         }
     }
 
+    // MARK: - Pro lock
+    // True if this title of the CURRENT book needs MaiHoaPho Pro
+    static func isLocked(fileIndex: Int) -> Bool {
+        if StoreManager.isPro {
+            return false
+        }
+        switch book {
+        case .quatTrungBi: return !QuatTrungBiTitleList.isFreePreview(fileIndex: fileIndex)
+        default:           return false
+        }
+    }
+    
     // MARK: - Forwarded data
     static var FileName:[String] {
         get {
@@ -61,6 +73,12 @@ class GameTitleList{
     }
 
     static func getFileName() -> String {
+        // Never load a locked title (e.g. Pro refunded, or a saved index from before)
+        // Index 0 is always free (first part of the first "Cục").
+        if isLocked(fileIndex: InternalIndex) {
+            InternalIndex = 0
+        }
+        
         switch book {
         case .maiHoaPho:   return GameMaiHoaPhoTitleList.getFileName()
         case .goodGame:    return GoodGameChinaTitleList.getFileName()

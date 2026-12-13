@@ -175,6 +175,19 @@ class QuatTrungBiTitleList {
         }
     }
 
+    // MARK: - Pro lock
+    // Free preview without Pro: the first part ("Phần 1") of every "Cục"
+    static func isFreePreview(fileIndex: Int) -> Bool {
+        var start = 0
+        for count in msubSectionNumbers {
+            if fileIndex == start {
+                return true
+            }
+            start += count
+        }
+        return false
+    }
+    
     static func getFileName() -> String {
         _resetRequest = false // Clear reset request
         if mInternalIndex >= mFileName.count {

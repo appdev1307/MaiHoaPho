@@ -143,7 +143,12 @@ class GameListViewController: UITableViewController {
             tmprow = indexPath.row
         }
         
-        
+        // Locked title -> show the Pro screen instead of the play menu
+        if GameTitleList.isLocked(fileIndex: tmprow) {
+            tableView.deselectRow(at: indexPath, animated: true)
+            ProViewController.present(from: self)
+            return
+        }
         
         let playActionHandler = { (action: UIAlertAction!) -> Void in
             GameTitleList.InternalIndex    = tmprow
@@ -245,6 +250,13 @@ class GameListViewController: UITableViewController {
                 cellIdentifier = "GamePart"
                 // Display part number in each sub-section
                 displayText = "Phần " + String(pindex + 1)
+                
+                // Lock mark for titles that need Pro
+                var fileIndex = 0
+                _ = fileNameindextGet(section: section, row: subsection, partindex: &fileIndex)
+                if GameTitleList.isLocked(fileIndex: fileIndex) {
+                    displayText += "   🔒"
+                }
             }
         }
         else
@@ -272,6 +284,20 @@ class GameListViewController: UITableViewController {
         // It is used to support variable lenght of text in a label by using multiline
         tableView.sectionHeaderHeight = UITableView.automaticDimension
         tableView.estimatedSectionHeaderHeight = 44
+        
+        // Remove lock marks right after a purchase / restore
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(proStatusChanged),
+                                               name: .proStatusDidChange,
+                                               object: nil)
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    @objc private func proStatusChanged() {
+        tableView.reloadData()
     }
 
     override func didReceiveMemoryWarning() {

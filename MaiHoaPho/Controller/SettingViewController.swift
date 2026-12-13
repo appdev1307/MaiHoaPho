@@ -25,12 +25,13 @@ class SettingViewController: UIViewController {
 
     // MARK: - New UI
     private enum Section: Int {
-        case audio = 0
+        case pro = 0
+        case audio
         case music
         case book
         case about
 
-        static let count = 4
+        static let count = 5
     }
 
     private let cellId = "SettingCell"
@@ -45,6 +46,19 @@ class SettingViewController: UIViewController {
 
         removeLegacyControls()
         setupTableView()
+
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(proStatusChanged),
+                                               name: .proStatusDidChange,
+                                               object: nil)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func proStatusChanged() {
+        tableView.reloadSections(IndexSet(integer: Section.pro.rawValue), with: .automatic)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -110,6 +124,26 @@ class SettingViewController: UIViewController {
         GameSetting.MusicRepeat = sender.isOn
     }
 
+    private func restorePurchases() {
+        Task { @MainActor in
+            do {
+                try await StoreManager.shared.restore()
+                let message = StoreManager.isPro
+                    ? "MaiHoaPho Pro đã được kích hoạt lại."
+                    : "Apple ID này chưa mua MaiHoaPho Pro."
+                self.showAlert(title: "Khôi phục giao dịch", message: message)
+            } catch {
+                self.showAlert(title: "Không khôi phục được", message: error.localizedDescription)
+            }
+        }
+    }
+
+    private func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+        present(alert, animated: true, completion: nil)
+    }
+
     // MARK: - Helpers
     private func icon(_ systemName: String, color: UIColor) -> UIImage? {
         if #available(iOS 13.0, *) {
@@ -137,6 +171,7 @@ extension SettingViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch Section(rawValue: section) {
+        case .pro?:   return StoreManager.isPro ? 1 : 2
         case .audio?: return 2
         case .music?: return GameSetting.FileCaption.count
         case .book?:  return GameSetting.GameCaption.count
@@ -147,6 +182,7 @@ extension SettingViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch Section(rawValue: section) {
+        case .pro?:   return "MaiHoaPho Pro"
         case .audio?: return "Âm thanh"
         case .music?: return "Bài nhạc nền"
         case .book?:  return "Sách cờ"
@@ -178,6 +214,21 @@ extension SettingViewController: UITableViewDataSource {
         cell.imageView?.image = nil
 
         switch Section(rawValue: indexPath.section) {
+        case .pro?:
+            if StoreManager.isPro {
+                cell.textLabel?.text  = "Đã kích hoạt Pro"
+                cell.imageView?.image = icon("crown.fill", color: .systemOrange)
+                cell.accessoryType    = .checkmark
+                cell.selectionStyle   = .none
+            } else if indexPath.row == 0 {
+                cell.textLabel?.text  = "Nâng cấp Pro"
+                cell.imageView?.image = icon("crown.fill", color: .systemOrange)
+                cell.accessoryType    = .disclosureIndicator
+            } else {
+                cell.textLabel?.text  = "Khôi phục giao dịch"
+                cell.imageView?.image = icon("arrow.clockwise", color: .systemGray)
+            }
+
         case .audio?:
             cell.selectionStyle = .none
             if indexPath.row == 0 {
@@ -217,6 +268,14 @@ extension SettingViewController: UITableViewDelegate {
         tableView.deselectRow(at: indexPath, animated: true)
 
         switch Section(rawValue: indexPath.section) {
+        case .pro?:
+            guard !StoreManager.isPro else { return }
+            if indexPath.row == 0 {
+                ProViewController.present(from: self)
+            } else {
+                restorePurchases()
+            }
+
         case .music?:
             guard GameSetting.AudioOn else { return }
             GameSetting.FileIndexSelected = indexPath.row
