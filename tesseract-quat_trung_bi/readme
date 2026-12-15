@@ -1,14 +1,35 @@
 OCR Quất Trung Bí (Quat_trung_bi.pdf, 190 pages) -> text -> draft game files
 
 Script: ocr_quat_trung_bi.py  (replaces quat_trung_bi.py)
-Output: ./ocr_out/  (do not commit: add "ocr_out/" to .gitignore)
+Output: ./ocr_out/  (do not commit)
+Add to the repo .gitignore:
+    ocr_out/
+    .venv/
+
+Which way to run:
+- Mac with Apple chip (M1-M4), 16 GB RAM: section A (everything on the Mac).
+- Mac with Intel chip (no GPU usable by Ollama): OCR on Kaggle (section B),
+  then download the result and run "extract" on the Mac (sections 0 + D).
 
 ------------------------------------------------------------
-A. On a Mac - DeepSeek-OCR via Ollama (recommended start)
+0. Mac - Python virtual environment (once)
 ------------------------------------------------------------
-1. brew install poppler
-   pip3 install -r requirements.txt
-2. Install Ollama (>= 0.13.0) from https://ollama.com, then:
+brew install poppler                       # PDF -> image (used by pdf2image)
+cd tesseract-quat_trung_bi
+python3 -m venv .venv                      # create the venv (folder .venv)
+source .venv/bin/activate                  # prompt now starts with (.venv)
+pip install --upgrade pip
+pip install -r requirements.txt
+
+Every new Terminal session: cd tesseract-quat_trung_bi && source .venv/bin/activate
+When finished:              deactivate
+All "python3 ..." commands below assume the venv is active.
+
+------------------------------------------------------------
+A. Mac (Apple chip) - DeepSeek-OCR via Ollama
+------------------------------------------------------------
+1. Section 0 (venv).
+2. Install Ollama (>= 0.13.0) from https://ollama.com, open the app, then:
    ollama pull deepseek-ocr
 3. Test on 3 pages first, check the text:
    python3 ocr_quat_trung_bi.py ocr --backend ollama --pages 14-16
@@ -19,24 +40,57 @@ A. On a Mac - DeepSeek-OCR via Ollama (recommended start)
       redo them with:  --pages 37,52 --force   (or try --markdown)
 
 ------------------------------------------------------------
-B. NVIDIA GPU (Kaggle / Colab) - DeepSeek-OCR 2 (newer model)
+B. Kaggle GPU - DeepSeek-OCR via Ollama (for Intel Macs)
+------------------------------------------------------------
+Prepare:
+- Kaggle > Create > New Dataset: upload Quat_trung_bi.pdf + ocr_quat_trung_bi.py
+  (set it Private: it is a scanned book).
+- Create > New Notebook > Add Input: that dataset.
+- Right panel: Accelerator = GPU T4 x2, Internet = On (needs a phone-verified account).
+
+Notebook cells:
+    !apt-get -qq install -y poppler-utils zstd > /dev/null
+    !pip -q install pdf2image
+    !curl -fsSL https://ollama.com/install.sh | sh
+
+    import subprocess, time
+    subprocess.Popen(["ollama", "serve"])
+    time.sleep(5)
+
+    !ollama pull deepseek-ocr
+    !cp /kaggle/input/*/Quat_trung_bi.pdf /kaggle/input/*/ocr_quat_trung_bi.py /kaggle/working/
+    %cd /kaggle/working
+    !python3 ocr_quat_trung_bi.py ocr --backend ollama --pages 14-16
+    !head -30 ocr_out/ollama/page_014.md
+
+When the 3 test pages look good:
+    !python3 ocr_quat_trung_bi.py ocr --backend ollama --pages 14-190
+    !zip -qr ocr_out.zip ocr_out/ollama
+
+For the whole book use "Save Version > Save & Run All" (runs in the background,
+an idle interactive session is stopped). Download ocr_out.zip from the notebook
+Output, unzip it into tesseract-quat_trung_bi/ on the Mac, then section D.
+
+------------------------------------------------------------
+C. NVIDIA GPU - DeepSeek-OCR 2 via transformers (newer model, optional)
 ------------------------------------------------------------
 pip install torch==2.6.0 transformers==4.46.3 tokenizers==0.20.3 einops addict easydict pdf2image
 apt-get install -y poppler-utils
 # A100 / L4 / RTX 30xx+:
 pip install flash-attn==2.7.3 --no-build-isolation
 python3 ocr_quat_trung_bi.py ocr --backend hf --pages 14-190
-# T4 / P100 (free Kaggle/Colab): no flash-attn
-python3 ocr_quat_trung_bi.py ocr --backend hf --attn eager --pages 14-190
+# T4 / P100 (free Kaggle/Colab): no flash-attn and no bfloat16 - not verified, try 3 pages first
+python3 ocr_quat_trung_bi.py ocr --backend hf --attn eager --pages 14-16
+Does not run on a Mac (needs CUDA).
 
 ------------------------------------------------------------
-C. Baseline / comparison - Tesseract
+Tesseract - baseline / comparison (runs fine on any Mac)
 ------------------------------------------------------------
-brew install tesseract tesseract-lang
+brew install tesseract tesseract-lang     # "vie" = Vietnamese data
 python3 ocr_quat_trung_bi.py ocr --backend tesseract --pages 14-16
 
 ------------------------------------------------------------
-Extract draft games (any backend)
+D. Extract draft games (any backend, Mac venv is enough)
 ------------------------------------------------------------
 python3 ocr_quat_trung_bi.py extract --backend ollama
 -> ocr_out/ollama/drafts/cuc_01_bien_01 ...   one file per "(biến N)" in the book
