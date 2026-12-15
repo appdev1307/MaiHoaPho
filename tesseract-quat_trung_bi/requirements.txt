@@ -1,0 +1,8 @@
+# Common (all backends)
+pdf2image        # needs poppler: brew install poppler
+pillow
+# --backend tesseract
+pytesseract      # needs: brew install tesseract tesseract-lang   (Vietnamese = "vie")
+# --backend hf (NVIDIA GPU only - install on Kaggle/Colab, not on a Mac)
+# torch==2.6.0  transformers==4.46.3  tokenizers==0.20.3  einops  addict  easydict
+# flash-attn==2.7.3 (pip install --no-build-isolation; Ampere+ GPU only, else use --attn eager)

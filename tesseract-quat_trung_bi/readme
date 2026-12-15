@@ -1,20 +1,52 @@
-- Check version of python by using python -V command
+OCR Quất Trung Bí (Quat_trung_bi.pdf, 190 pages) -> text -> draft game files
 
-- Prerequisite
+Script: ocr_quat_trung_bi.py  (replaces quat_trung_bi.py)
+Output: ./ocr_out/  (do not commit: add "ocr_out/" to .gitignore)
 
-brew install poppler
-pip install pillow
+------------------------------------------------------------
+A. On a Mac - DeepSeek-OCR via Ollama (recommended start)
+------------------------------------------------------------
+1. brew install poppler
+   pip3 install -r requirements.txt
+2. Install Ollama (>= 0.13.0) from https://ollama.com, then:
+   ollama pull deepseek-ocr
+3. Test on 3 pages first, check the text:
+   python3 ocr_quat_trung_bi.py ocr --backend ollama --pages 14-16
+   open ocr_out/ollama/page_014.md
+4. Whole book (resumable: pages already done are skipped):
+   python3 ocr_quat_trung_bi.py ocr --backend ollama --pages 14-190
+   -> pages that look broken (empty / repeating) are listed in ocr_out/ollama/report.txt
+      redo them with:  --pages 37,52 --force   (or try --markdown)
 
+------------------------------------------------------------
+B. NVIDIA GPU (Kaggle / Colab) - DeepSeek-OCR 2 (newer model)
+------------------------------------------------------------
+pip install torch==2.6.0 transformers==4.46.3 tokenizers==0.20.3 einops addict easydict pdf2image
+apt-get install -y poppler-utils
+# A100 / L4 / RTX 30xx+:
+pip install flash-attn==2.7.3 --no-build-isolation
+python3 ocr_quat_trung_bi.py ocr --backend hf --pages 14-190
+# T4 / P100 (free Kaggle/Colab): no flash-attn
+python3 ocr_quat_trung_bi.py ocr --backend hf --attn eager --pages 14-190
 
-- run by using the command below:
+------------------------------------------------------------
+C. Baseline / comparison - Tesseract
+------------------------------------------------------------
+brew install tesseract tesseract-lang
+python3 ocr_quat_trung_bi.py ocr --backend tesseract --pages 14-16
 
-python3 ./quat_trung_bi.py
+------------------------------------------------------------
+Extract draft games (any backend)
+------------------------------------------------------------
+python3 ocr_quat_trung_bi.py extract --backend ollama
+-> ocr_out/ollama/drafts/cuc_01_bien_01 ...   one file per "(biến N)" in the book
+-> ocr_out/ollama/drafts/_segments.txt        all numbered move fragments, with page numbers
 
-this is python 3
+Each draft is in the app format (Start ... End) and starts with notes:
+- "Front/rear notation to convert to (T)/(S)": book writes Xt.1 / Ps-4,
+  the app needs the file number + (T)/(S), e.g. "X6.1 (T)".
+- "INCOMPLETE": the variation is written as prose in the book; finish it by hand.
+Always check drafts against the book before adding them to catalog.json.
 
-- reference: 
-https://www.geeksforgeeks.org/python-reading-contents-of-pdf-using-ocr-optical-character-recognition/
-
-- Output: it is not good output. We could not read any words generated
-
-- The next step: Give more training on Tessearact installed in the PC
+Note: only move sequences go into the app. The book text (commentary,
+translation) stays out of the app and out of the content site.
